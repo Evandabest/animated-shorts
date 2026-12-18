@@ -1,9 +1,9 @@
 // Who stands where, with which face, at time t. ACTING.md: one strong face per phrase, changed on its word and held, with a head tilt.
 // LOOK_MOTION.md: dead still between accents. Ids carry the shot number so the motion filter never blends across a cut. Nobody speaks on screen.
 import { CharSpec, FEET, PX } from './draw';
-import { YOU, GREG, CLERK, BOSS, DRIVER, LADY, KID, DAD } from './chars';
-import { T, V3, shotNo, clamp, lerp, ws, groundY, setOf } from './cues';
-export type Actor = { id: string; spec: CharSpec; pos: V3; facing: 1 | -1; roll?: number; s?: number; noShadow?: boolean; lie?: boolean; pivot?: number; router?: 'L' | 'R' };
+import { YOU, LADY } from './chars';
+import { T, V3, shotNo, clamp, sprog, ws, groundAt } from './cues';
+export type Actor = { id: string; spec: CharSpec; pos: V3; facing: 1 | -1; roll?: number; s?: number; noShadow?: boolean; lie?: boolean; pivot?: number; };
 type F = Partial<CharSpec>;
 const MOOD: Record<string, F> = {
   deadpan: { eyes: 'half', mouth: 'line', brow: 0.05, headRot: 0.12, headDY: 2, look: 0 },
@@ -50,50 +50,30 @@ export const handWorld = (a: Actor, cam: V3, side: 'L' | 'R', fwd = 0.03): V3 =>
 // a repeated short shake of a raised hand: n quick accents, each a 3-frame move, then still
 const shakes = (t: number, times: number[]) => times.reduce((v, a, i) => v + (i % 2 ? -1 : 1) * 0.22 * ease((t - a) / 0.1) * (1 - ease((t - a - 0.13) / 0.1)), 0);
 export function castAt(t: number, _cam: V3): Actor[] {
-  const n = shotNo(t), set = setOf(n), out: Actor[] = [];
+  const n = shotNo(t), out: Actor[] = [];
   const add = (who: string, base: CharSpec, x: number, z: number, list: [number, string, F?][], pose: F = {}, o: Partial<Actor> = {}) =>
-    out.push({ id: who + '_' + n, pos: [x, groundY(set, x, z), z], facing: 1, spec: mix(base, beats(t, list), pose, life(t, who.charCodeAt(0) + x)), ...o });
+    out.push({ id: who + '_' + n, pos: [x, groundAt(n, x, z, t), z], facing: 1, spec: mix(base, beats(t, list), pose, life(t, who.charCodeAt(0) + x)), ...o });
   switch (n) {
-    case 1: add('you', YOU, 0.02, -1.05, [[0, 'scowl', { look: 0.7 }], [ws(4), 'shock', { look: 0.6, headRot: -0.16 }]],
-      { armR: 2.05 + shakes(t, [0.35, 0.6]), bendR: 26, armL: 0.35 + 1.5 * act(t, ws(4) + 0.4, 0.2, 0.14) }, { router: 'R' }); break;
-    case 2: { const hits = [ws(12), ws(14), ws(15)]; const k = hits.reduce((v, h) => v + Math.max(0, act(t, h, 0.2, 0.1)) * (1 - ease((t - h - 0.22) / 0.12)), 0);
-      add('you', YOU, 0.45, -1.05, [[0, 'cross', { look: -0.4 }], [ws(14), 'scowl', { look: -0.3 }]], { armL: 0.9 + 0.5 * (1 - k) , bendL: 24, armR: 0.5, lean: -0.05 * k }); break; }
-    case 3: { const sh = (p: number) => shakes(t, [0, 1, 2, 3, 4, 5].map((k) => ws(17) + p + k * 0.23));
-      const up = (p: number, side: 'L' | 'R'): F => side === 'R' ? { armR: 2.35 + sh(p), bendR: 22, armL: 0.5 } : { armL: 2.35 + sh(p), bendL: 22, armR: 0.5 };
-      add('you', YOU, -1.15, 0.9, [[0, 'cross', { look: -0.4 }]], up(0, 'L'), { router: 'L' });
-      add('greg', GREG, 1.2, 0.3, [[0, 'scowl', { look: 0.5 }]], up(0.07, 'R'), { router: 'R' });
-      add('lady', LADY, -1.9, -2.1, [[0, 'worried', { look: 0.5 }]], up(0.12, 'R'), { router: 'R' });
-      add('dad', DAD, 2.35, -2.4, [[0, 'cross', { look: -0.5 }]], up(0.03, 'L'), { router: 'L' });
-      add('kid', KID, 0.1, 2.5, [[0, 'puzzled', { look: 0.4 }]], up(0.1, 'R'), { router: 'R', s: 0.72 }); break; }
-    case 4: add('you', YOU, 0.22, -1.05, [[0, 'deadpan', { look: -0.5 }], [T.lovely, 'bliss'], [ws(29), 'smug', { look: -0.6 }]], { propR: 'mug', armR: 1.15 + 0.25 * act(t, ws(29), 0.25, 0.16), bendR: 46, armL: 0.35, lean: 0.05 }); break;
-    case 5: add('boss', BOSS, -2.45, 2.2, [[0, 'suspicious', { look: 0.9 }], [ws(35), 'cross', { look: -0.9 }]], { propR: 'telescope', armR: 1.5 + 0.35 * act(t, ws(35), 0.2, 0.14), bendR: 34, armL: 0.5 });
-      add('you', YOU, -3.95, -0.5, [[0, 'smug', { look: 0.8 }], [ws(35), 'alarm', { look: 0.7 }]], {}); break;
-    case 6: add('you', YOU, 0.0, -1.5, [[0, 'bliss', { headRot: 0.1 }]], { armR: 1.0, bendR: 24 }); add('clerk', CLERK, 1.72, -1.8, [[0, 'smug', { look: -0.6 }]], { armL: 0.5 }); break;
-    case 7: break;
-    case 8: add('you', YOU, 0.0, -1.5, [[0, 'worried', { look: 0.6, headDY: 6 }], [T.never, 'deadpan', { look: 0.8, headRot: -0.14 }]], { armR: 0.4 }); add('clerk', CLERK, 1.72, -1.6, [[0, 'worried', { look: -0.6, headRot: -0.14 }], [ws(57), 'deadpan', { look: -0.8, headRot: 0.16 }]], { armL: 0.4 }); break;
-    case 9: add('you', YOU, 0.05, -1.5, [[0, 'smug', { look: 0.3, headRot: -0.18 }], [T.cant, 'shock', { look: 0.5, headRot: 0.2 }], [ws(67), 'sad', { look: 0.7 }]], { armL: 1.5 - 0.75 * ease((t - ws(65) - 0.35) / 0.2), bendL: 24, armR: 0.5 }); break;
-    case 10: add('clerk', CLERK, 1.72, -1.7, [[0, 'deadpan', { look: -0.2 }], [ws(69), 'smug', { look: -0.3 }]], { armL: 0.55 }); break;
-    case 11: add('you', YOU, -1.42, -3.15, [[0, 'worried', { look: -0.8, headRot: -0.1 }], [ws(77), 'alarm', { look: -0.8 }], [ws(79), 'sad', { look: -0.6 }]], { armL: 0.75, bendL: 26 });
-      add('lady', LADY, -0.5, -3.0, [[0, 'deadpan', { look: -0.6 }], [ws(79), 'scowl', { look: -0.6 }]]); break;
-    case 12: add('lady', LADY, -2.47, -0.9, [[0, 'suspicious', { look: 0.6 }], [T.thin, 'cross', { look: 0.4 }]], { armL: 1.45, bendL: 16 });
-      add('dad', DAD, -2.0, -2.6, [[0, 'worried', { look: -0.7 }], [T.thin, 'sad', { look: -0.6 }]], { armL: 0.6 }); break;
-    case 13: add('driver', DRIVER, 2.5, 4.35, [[0, 'smug', { look: -0.6 }]], { armL: 1.5, bendL: 14 }); break;
-    case 14: add('driver', DRIVER, 3.15, 6.6, [[0, 'puzzled', { look: -0.2 }], [ws(96), 'gulp', { look: 0.6 }]], { armL: 0.95, armR: 0.95, bendL: 26, bendR: 26 }); break;
-    case 15: add('you', YOU, 0.1, -1.05, [[0, 'sad', { look: -0.3 }], [ws(104), 'puzzled', { look: 0.3, headRot: -0.16 }]], { armL: 0.6, armR: 0.6 }); break;
-    case 22: add('you', YOU, -1.15, 0.2, [[0, 'worried', { look: 0.5 }], [ws(157), 'bliss', { headRot: -0.16 }]], { armR: 0.3 + 1.0 * act(t, ws(157), 0.3, 0.16), bendR: 24 });
-      add('lady', LADY, -0.42, -1.15, [[0, 'smug', { look: 0.6 }]], { armL: 0.5 });
-      add('kid', KID, 0.42, 0.05, [[0, 'beam', { headRot: 0.12 }]], { armR: 2.5, bendR: 18 }, { s: 0.72 });
-      add('dad', DAD, 2.05, 0.1, [[0, 'deadpan', { look: -0.6 }], [ws(158), 'beam']], { armR: 0.4 + 1.1 * act(t, ws(158), 0.3, 0.16), bendR: 14 });
-      add('driver', DRIVER, 1.1, -0.6, [[0, 'worried', { look: 0.8, headRot: -0.12 }], [ws(158), 'beam', { headRot: 0.14 }]], { armL: 0.45 }); break;
-    case 23: case 24: case 25: {
-      const sw = act(t, T.batteries, 0.3, 0.18), give = n === 23 ? 1.05 + 0.15 * sw : 0.5;
-      if (n !== 25) add('greg', GREG, 0.85, -1.6, n === 23 ? [[0, 'deadpan', { look: -0.6 }], [T.batteries, 'bliss', { headRot: -0.12 }]] : [[0, 'suspicious', { look: -0.5 }], [T.greg, 'beam', { headRot: 0.16 }]],
-        { armL: n === 23 ? give : 0.4, bendL: 20, armR: n === 24 ? 0.4 + 2.0 * act(t, T.greg + 0.12, 0.25, 0.16) + shakes(t, [T.greg + 0.4]) : 0.35, bendR: 22 });
-      if (n !== 24) add('you', YOU, -0.85, -1.6, n === 23 ? [[0, 'suspicious', { look: 0.7 }], [ws(165), 'smug', { look: 0.6 }]] : [[0, 'bliss', { headRot: 0.12 }], [T.nine, 'shock', { look: 0.4 }], [we2(177), 'gulp', { look: 0 }]],
-        { armR: n === 23 ? give : 0.4, bendR: 20, armL: n === 25 ? 0.35 + 0.9 * act(t, T.nine + 0.3, 0.2, 0.14) : 0.35 }); break; }
-    case 27: add('you', YOU, 1.3, -1.25, [[0, 'beam', { headRot: 0.12 }], [ws(196), 'bliss', { headRot: -0.16 }]], { propL: 'none', propR: 'mug', armR: 1.1, bendR: 40 });
-      add('greg', GREG, 2.75, -1.25, [[0, 'bliss', { look: -0.4, headRot: -0.12 }], [ws(196), 'beam', { headRot: 0.16 }]], { armL: 0.9, bendL: 24 }); break;
+    case 1: add('you', YOU, 0.42, -1.05, [[0, 'deadpan', { look: -0.6 }], [T.switches, 'puzzled', { look: -0.6, headRot: -0.14 }]], { armL: 0.5 }); break;
+    case 2: add('you', YOU, 0.42, -1.05, [[0, 'suspicious', { look: -0.8 }], [T.seen, 'alarm', { look: -0.5, headRot: 0.16 }]], { armL: 0.4 + 0.9 * act(t, T.seen + 0.1, 0.2, 0.14), bendL: 26 }); break;
+    case 3: add('you', t < T.six ? YOU : { ...YOU, mustache: true, beard: '#B4B0BE', beardStyle: 'full' } as CharSpec, 0.3, -1.05, [[0, 'smug', { look: 0.3 }], [T.six, 'sad', { look: 0, headRot: 0.2 }]], { armR: 0.7 + shakes(t, [ws(13), ws(14), ws(15), ws(16)]), bendR: 26 }); break;
+    case 4: { const s = 0.45 * Math.pow(0.16, sprog(t, T.shrink - 0.1, T.shrink + 0.42)); add('you', YOU, -0.12, -0.08, [[0, 'smug', { look: 0.3 }], [T.shrink, 'shock']], { armL: 0.4 + 1.5 * act(t, T.shrink + 0.1, 0.2, 0.14), armR: 0.4 + 1.5 * act(t, T.shrink + 0.1, 0.2, 0.14) }, { s }); break; }
+    case 6: add('you', YOU, 1.06, -3.1, [[0, 'puzzled', { look: 0.7 }], [T.nail, 'alarm', { look: 0.8 }]], { armR: 0.5 + 0.8 * act(t, T.square, 0.3, 0.16), bendR: 22 }, { s: 0.42 }); break;
+    case 7: add('you', YOU, -0.45, -0.6, [[0, 'shock', { look: 0.5, headRot: 0.14 }], [T.wider - 0.3, 'worried', { look: 0.8, headRot: 0.18, headDY: -4 }]], { armR: 0.4 + 0.9 * act(t, T.wider, 0.3, 0.16), bendR: 22 }); break;
+    case 8: add('you', YOU, -0.8, -0.8, [[0, 'worried', { look: 0.8 }], [T.million, 'shock', { look: 0.7, headRot: 0.16 }]], { armL: 0.4 + 0.7 * act(t, T.million + 0.15, 0.2, 0.14), lean: 0.1 }); break;
+    case 9: case 10: case 12: add('you', YOU, 0, n === 9 ? 0.32 : 0, n === 9 ? [[0, 'smug', { look: 0.2 }], [T.goin, 'suspicious', { look: 0.6, headDY: 5 }]] : n === 10 ? [[0, 'puzzled', { look: 0.7 }], [T.wires2, 'deadpan', { look: -0.7, headRot: -0.14 }]] : [[0, 'scowl', { look: 0 }], [ws(85), 'sad', { headRot: -0.2 }]],
+      { armL: 0.55, armR: n === 12 ? 0.5 + 0.9 * act(t, T.not + 0.1, 0.2, 0.14) : 0.55 }); break;
+    case 11: add('you', YOU, 0, 0, [[0, 'worried', { look: 0.5 }]], { armL: 1.8, armR: 1.8 }); break;
+    case 13: add('lady', LADY, 0.15, -1.05, [[0, 'deadpan', { look: 0.6 }], [T.picks + 0.1, 'bliss', { headRot: 0.16 }]], { propR: t > T.picks + 0.12 ? 'phone' : undefined, armR: 0.45 + 0.85 * act(t, T.picks + 0.12, 0.35, 0.18), bendR: 30 } as F); break;
+    case 14: add('you', YOU, 1.2, 1.1, [[0, 'worried', { look: -0.5 }], [T.lights, 'shock', { look: -0.6, headRot: 0.16 }]], { armL: 0.4 + 1.3 * act(t, T.lights + 0.3, 0.2, 0.14), armR: 0.4 + 1.3 * act(t, T.lights + 0.3, 0.2, 0.14) }); break;
+    case 16: case 17: add('you', YOU, 1.2, -1.5, n === 16 ? [[0, 'puzzled', { look: -0.7 }]] : [[0, 'alarm', { look: -0.6 }], [T.no, 'scowl', { look: -0.6 }], [T.yes, 'beam', { headRot: 0.16 }], [T.no2, 'cross', { look: -0.6 }], [T.yes2, 'beam', { headRot: 0.18 }]], { armL: 0.45, armR: 0.4 }); break;
+    case 18: add('you', YOU, 1.2, 0.9, [[0, 'smug', { look: -0.5 }], [T.transistor, 'beam', { headRot: 0.16 }]], { armL: 0.45 + 1.0 * act(t, T.one, 0.3, 0.16), bendL: 22 }); break;
+    case 19: add('you', YOU, 0.35, -0.5, [[0, 'cross', { look: -0.7, headDY: 5 }], [T.hand - 0.1, 'sad', { look: -0.3, headRot: 0.2 }]], { armL: 0.75 + shakes(t, [ws(134), ws(136), ws(138)]), bendL: 20, armR: 0.5, lean: -0.08 }); break;
+    case 20: add('you', YOU, 1.05, -2.3, [[0, 'suspicious', { look: -0.8 }], [T.light, 'alarm', { look: -0.8, headRot: 0.14 }]], { armR: 0.4 }); break;
+    case 23: add('you', YOU, 0, 0.6, [[0, 'puzzled', { look: 0.5 }], [T.appear, 'shock', { look: 0.3, headRot: 0.16 }]], { armL: 0.4 + 1.4 * act(t, T.appear + 0.25, 0.2, 0.14), armR: 0.4 + 1.4 * act(t, T.appear + 0.25, 0.2, 0.14) }); break;
+    case 24: case 25: add('you', YOU, 0, 1.9, n === 24 ? [[0, 'scowl', { look: 0.6 }]] : [[0, 'alarm', { look: 0.4 }], [T.edge, 'beam', { headRot: -0.16 }]], n === 24 ? { armL: 0.6, armR: 0.6 } : { armL: 0.5 + 1.5 * act(t, T.stood, 0.25, 0.14), armR: 0.5 + 1.5 * act(t, T.stood, 0.25, 0.14) }); break;
+    case 26: add('you', YOU, 0, 0.6, [[0, 'beam', { headRot: 0.12 }]], { armR: 1.9, bendR: 20 }); break;
+    case 27: add('you', YOU, 0.42, -1.05, [[0, 'deadpan', { look: -0.6 }]], { propR: 'mug', armR: 1.15, bendR: 46, armL: 0.4 }); break;
   }
   return out;
 }
-const we2 = (i: number) => ws(i) + 0.22;

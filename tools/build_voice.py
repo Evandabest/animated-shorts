@@ -3,8 +3,7 @@ every word with the aligner in engines/. Run by tools/audio.sh: build_voice.py""
 import json, os, subprocess, sys, re, unicodedata, numpy as np, soundfile as sf, soxr
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from paths import ROOT as root, VOICE_DIR, BUILD_DIR
 SR = 48000
-GAP = dict(hook1=.16, hook2=.10, hook3=.18, lovely=.2, milk=.1, reader=.14, four=.2, cash=.18, shelves=.3, strange=.14, three=.3, cloud=.16, answers=.34, aloud=.14, trade=.12, greg=.34, back=.16, end=0)
-INNER = dict(answers=.2, lovely=.16, greg=.18, strange=.2, end=.22)
+_T = json.load(open(f"{VOICE_DIR}/timing.json")); GAP, INNER = _T["gap"], _T["inner"]   # pauses by line id: after each line, and the longest allowed inside it
 out, segs, t = [np.zeros(int(.06*SR), np.float32)], [], .06
 for id, text, _ in json.load(open(f"{VOICE_DIR}/script.json")):
     y, sr = sf.read(f"{BUILD_DIR}/zh/{id}.wav", dtype="float32"); y = y if y.ndim == 1 else y.mean(1); y = soxr.resample(y, sr, SR)

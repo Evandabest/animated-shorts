@@ -59,7 +59,7 @@ Everything else is left at Vocalize's defaults.
 1. Trims silence from both ends of each line.
 2. Shortens long pauses inside a line to 0.12 s (0.16-0.22 s for a few lines that need room).
 3. Brings every line to the same level.
-4. Joins them with hand-set gaps: 0.1-0.2 s normally, about 0.3 s before a turn. These are in `GAP` at the top of `tools/build_voice.py`, by line id. **A new script needs its own `GAP` entries, or the script stops with an error.**
+4. Joins them with hand-set gaps: 0.1-0.2 s normally, about 0.3 s before a turn. These are in `voice/<project>/timing.json`, by line id. **A new script needs its own `timing.json`, or the step stops with an error.**
 5. Runs the aligner (`engines/align_worker.py`) to find when each word starts and ends.
 
 It writes `voice/build/<project>/<run>/voice_tight.wav` and `src/words.json`, and prints the pace. Aim for 200-230 words a minute (this film: 226). It also lists words the aligner was unsure of; check those captions by eye.

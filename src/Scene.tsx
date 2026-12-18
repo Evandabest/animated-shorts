@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { getInputProps } from 'remotion';
-import { V3, camAt, palette, sunDir, clamp, shotNo, setOf } from './cues';
+import { V3, camAt, palette, sunDir, clamp, shotNo, setOf, todOf } from './cues';
 import { Actor } from './cast';
 import { castLook } from './lookmotion';
 import { charTexture, setFrame, setLook, CW, CH, PX, OY as CANVAS_OY, FEET } from './draw';
@@ -55,7 +55,7 @@ const Char: React.FC<{ a: Actor; cam: V3; t: number }> = ({ a, cam, t }) => {
   const feet = ((CH - (CANVAS_OY + FEET)) / PX) * s;
   // seen from above, lean the card back toward the lens so the figure still reads (pivot at the feet); capped inside the boat
   const pitch = Math.atan2(cam[1] - (a.pos[1] + 0.9), Math.hypot(cam[0] - a.pos[0], cam[2] - a.pos[2]));
-  const tilt = setOf(shotNo(t)) === 'street' ? clamp((pitch - 0.25) * 0.75, 0, 0.5) : 0;
+  const tilt = ['city', 'phone', 'die'].includes(setOf(shotNo(t))) || shotNo(t) === 9 ? clamp((pitch - 0.25) * 0.75, 0, 0.5) : 0;
   return <LitCard id={a.id} tex={tex} base={a.pos} w={w} h={h} yOff={-feet} pivot={a.pivot ?? 1.0 * s} roll={a.roll ?? 0} cam={cam} shadow={!a.noShadow} texPx={[CW, CH]} tilt={tilt} />;
 };
 
@@ -96,7 +96,7 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
       <World t={t} cam={c.p} actors={actors} />
       {actors.map((a) => <Char key={a.id} a={a} cam={c.p} t={t} />)}
       {actors.map((a) => <Contact key={'c' + a.id} a={a} />)}
-      {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={pal.bloom} expo={pal.exp} metal={1.2} />}
+      {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={pal.bloom} expo={pal.exp} metal={1.2} floors={['oxide']} probe={setOf(n) === 'metal' ? [0, 12, 1] : [0, 2, 2]} pkey={setOf(n) + todOf(n)} />}
     </>
   );
 };

@@ -1,5 +1,5 @@
 // THE CONTRACT: timing, layout, palettes and the camera. Every other file reads its numbers from here.
-// "What If the Internet Disappeared for 24 Hours?": 26 shots, 53 s, Type B. Cuts, faces and camera are tied to words (src/words.json).
+// "How Billions of Transistors Fit Inside Your Phone": 29 shots, 54 s, Type B. Cuts, faces and camera are tied to words (src/words.json).
 import words from './words.json';
 export const FPS = 30;
 const WD = words as { w: string; s: number; e: number }[];
@@ -16,17 +16,18 @@ export const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 4375
 export const cutAt = (t: number) => (Math.floor(t * FPS) + 0.5) / FPS;   // cuts land between frames
 
 
-// ---------- shots: [first word, set, time of day] ----------
-export type SetId = 'home' | 'street' | 'shop' | 'sky' | 'sea';
-export type Tod = 'morning' | 'evening' | 'night' | 'lamp' | 'lampEve' | 'shop' | 'sky' | 'deep';
+
+// ---------- shots: [first word, set, light set-up] ----------
+export type SetId = 'home' | 'phone' | 'die' | 'metal' | 'fins' | 'bench' | 'euv' | 'city' | 'edge';
+export type Tod = 'lamp' | 'lampEve' | 'inside' | 'die' | 'metal' | 'fins' | 'euv' | 'city' | 'edge';
 const SH: [number, SetId, Tod][] = [
-  [0, 'home', 'lamp'], [8, 'home', 'lamp'], [17, 'street', 'morning'], [23, 'home', 'lamp'], [32, 'street', 'morning'],      // 1-5
-  [37, 'shop', 'shop'], [43, 'shop', 'shop'], [54, 'shop', 'shop'], [58, 'shop', 'shop'], [68, 'shop', 'shop'], [71, 'shop', 'shop'], // 6-11
-  [81, 'shop', 'shop'], [87, 'street', 'evening'], [91, 'street', 'evening'], [99, 'home', 'lampEve'],                     // 12-15
-  [107, 'shop', 'shop'], [110, 'shop', 'shop'], [114, 'street', 'evening'],                                                 // 16-18
-  [118, 'sky', 'sky'], [125, 'sea', 'deep'], [139, 'sea', 'deep'],                                                          // 19-21
-  [152, 'street', 'night'], [160, 'street', 'night'], [167, 'street', 'night'], [173, 'street', 'night'],                   // 22-25
-  [178, 'home', 'lamp'], [191, 'street', 'morning'],                                                                       // 26-27
+  [0, 'home', 'lamp'], [8, 'home', 'lamp'], [13, 'home', 'lamp'], [24, 'home', 'lamp'],            // 1-4 phone, face, 600 years, shrinking
+  [27, 'phone', 'inside'], [33, 'phone', 'inside'], [42, 'die', 'die'], [54, 'die', 'die'],        // 5-8 through the glass, black square, hair, under the hair
+  [67, 'metal', 'metal'], [74, 'metal', 'metal'], [78, 'metal', 'metal'], [83, 'metal', 'metal'],  // 9-12 down through the wires
+  [86, 'home', 'lampEve'], [92, 'fins', 'fins'], [100, 'fins', 'fins'],                            // 13-15 picked up, lights, atoms
+  [108, 'fins', 'fins'], [112, 'fins', 'fins'], [125, 'fins', 'fins'],                             // 16-18 current, gate, transistor
+  [133, 'bench', 'die'], [143, 'euv', 'euv'], [148, 'euv', 'euv'], [160, 'euv', 'euv'], [165, 'city', 'city'], // 19-23 by hand, printed, tin, flash, cities
+  [171, 'edge', 'edge'], [176, 'edge', 'edge'], [183, 'city', 'city'], [186, 'home', 'lamp'], [192, 'home', 'lamp'], // 24-28 on edge, pull out, cat
 ];
 let CUTS_: number[] | null = null;
 export const CUTS = () => (CUTS_ ??= SH.map(([i]) => (i === 0 ? 0 : cutAt(ws(i) - 0.07))));
@@ -34,35 +35,41 @@ export const shotNo = (t: number) => { const c = CUTS(); let n = 1; for (let i =
 export const cutOf = (n: number) => (n > CUTS().length ? DURATION : CUTS()[n - 1]);
 export const setOf = (n: number) => SH[n - 1][1];
 export const todOf = (n: number) => SH[n - 1][2];
-// anchors for the sound mix
-export const T = { vanished: ws(4), times: ws(16), everyone: ws(19), lovely: ws(27), milk: ws(42), asks: ws(46), never: ws(56), cant: ws(65), cashonly: ws(69), bank2: ws(80), thin: ws(86), full: ws(90), nobody: ws(92), nothing: ws(104), money: ws(108), milk2: ws(111), trucks: ws(115), cloud: ws(124), between: ws(125), hose: ws(133), questions: ws(144), yes: ws(148), paid: ws(149), turn: ws(150), night: ws(154), batteries: ws(166), greg: ws(172), nine: ws(176), back: ws(185), four: ws(186), notif: ws(190), end: ws(198) };
+// anchors for the picture and the sound mix
+export const T = { switches: ws(4), seen: ws(11), count: ws(13), six: ws(21), shrink: ws(26), glass: ws(29), battery: ws(32), square: ws(36), nail: ws(41), again: ws(42), wider: ws(49), under: ws(55), million: ws(65), goin: ws(69), wires1: ws(75), wires2: ws(77), dozen: ws(79), wires3: ws(82), not: ws(83), picks: ws(88), phone: ws(91), lights: ws(98), atoms: ws(106), cross: ws(111), wraps: ws(114), no: ws(120), yes: ws(122), no2: ws(123), yes2: ws(124), trick: ws(128), one: ws(129), transistor: ws(132), hand: ws(142), printed: ws(145), light: ws(147), tin: ws(154), flash: ws(161), pattern: ws(164), cities: ws(167), appear: ws(168), more: ws(175), stood: ws(177), edge: ws(182), perfectly: ws(187), cat: ws(193), fall: ws(194), couch: ws(197), end: ws(197) };
 
-// ---------- solid things (axis-aligned boxes: x0,x1,y0,y1,z0,z1), for the camera and overlap checks ----------
-export const SOLIDS: Record<string, [string, number, number, number, number, number, number][]> = {
-  home: [['island', -1.1, 1.1, 0, 0.93, -0.55, 0.15], ['back counter', -3, 1.7, 0, 0.93, -3.1, -2.4], ['fridge', 1.75, 2.65, 0, 1.95, -3.1, -2.25], ['left wall', -3.4, -3, 0, 3, -4, 4], ['right wall', 3, 3.4, 0, 3, -4, 4], ['back wall', -3.4, 3.4, 0, 3, -3.5, -3.1]],
-  shop: [['counter', 0.6, 1.1, 0, 0.95, -2.7, -0.7], ['ATM', -2.45, -1.95, 0, 1.75, -4.4, -3.7], ['cooler', -1.35, 1.35, 0, 2.2, -4.4, -3.75], ['gondola', -3.6, -3.1, 0, 1.75, -2.6, 2.6], ['back wall', -3.8, 3.8, 0, 3, -4.8, -4.4], ['left wall', -4, -3.6, 0, 3, -5, 5], ['tobacco wall', 2.5, 3.0, 0, 2.4, -3.2, 0.6]],
-  street: [['hedge', -4.7, -2.9, 0, 1.2, -0.05, 0.55], ['fence', -0.04, 0.04, 0, 0.95, -6, -0.9], ['my house', -12, -3.0, 0, 7, -13.5, -6.5], ['gregs house', 3.0, 12, 0, 7, -13.5, -6.5]],
-  sky: [], sea: [],
+// ---------- layout ----------
+export const TOP = 0.925;                                   // the kitchen worktop
+export const CHIP: V3 = [1.9, 0.1, -3.4];                   // the processor on the phone's board (1 unit = 1 cm)
+export const HAIR: V3 = [1.75, 0, -1.9], HAIR_R = 1.35;     // 1 unit = about 28 micrometres: a 76 um hair beside a 50 um person
+export const hairLift = (t: number) => 2.15 * sprog(t, T.under - 0.1, T.under + 0.55);
+export const FLOOR_H = 3.2;                                 // one wiring floor
+export const platY = (t: number) => shotNo(t) === 9 ? 12 * FLOOR_H - 2.2 * sprog(t, cutOf(9) + 0.25, cutOf(10)) : shotNo(t) === 12 ? 0.22 : lerp(11 * FLOOR_H, 1.4, clamp((t - cutOf(10)) / (cutOf(12) - cutOf(10))));
+export const gateOpen = (t: number) => (t >= T.yes && t < T.no2) || t >= T.yes2;
+export const gateDrop = (t: number) => 5.5 * (1 - Math.pow(prog(t, T.wraps - 0.05, T.wraps + 0.32), 2));   // how far the gate still hangs above the fin
+export const groundAt = (n: number, _x: number, _z: number, t: number) => n === 4 ? TOP : setOf(n) === 'phone' ? CHIP[1] : setOf(n) === 'metal' ? platY(t) + 0.06 : 0;
+type Box = [string, number, number, number, number, number, number];
+const FINS: Box[] = [-2, -1, 0, 1, 2].map((i) => ['fin ' + i, i * 2.4 - 0.17, i * 2.4 + 0.17, 0, 2.6, -40, 0]);
+export const SOLIDS: Record<SetId, Box[]> = {
+  home: [['island', -1.1, 1.1, 0, 0.92, -0.55, 0.15], ['back counter', -3, 1.7, 0, 0.93, -3.1, -2.4], ['fridge', 1.75, 2.65, 0, 1.95, -3.1, -2.25], ['left wall', -3.4, -3, 0, 3, -4, 4], ['right wall', 3, 3.4, 0, 3, -4, 4], ['back wall', -3.4, 3.4, 0, 3, -3.5, -3.1]],
+  phone: [['chip', CHIP[0] - 0.55, CHIP[0] + 0.55, 0.1, 0.22, CHIP[2] - 0.55, CHIP[2] + 0.55], ['battery', -3.6, 0.2, -0.3, 0.35, -5.4, 4.6]],
+  die: [], metal: [['wires left', -9, -1.9, 0, 40, -9, 6], ['wires right', 1.9, 9, 0, 40, -9, 6], ['wires back', -9, 9, 0, 40, -9, -1.9]],
+  fins: [...FINS], bench: [], euv: [['wafer stage', -1.9, 1.9, 0, 0.75, 0.9, 4.7], ['back wall', -9, 9, 0, 9, -5, -3.6]], city: [], edge: [],
 };
-export const TRUCK = { x0: -6.8, x1: 1.0, z0: 4.3, z1: 6.7 };    // parked along the road, nose toward -x, rear doors at x1
-export const FIRE: V3 = [0, 0, 1.15];
-export const PATIO: V3 = [2.0, 0, -0.5];                            // the folding table on Greg's lawn (last shot)
-export const seaY = (x: number, z: number) => 0.16 * Math.sin(x * 0.7 + z * 0.4) + 0.12 * Math.sin(x * 0.31 - z * 0.9 + 2) + 0.5 * smooth((Math.abs(x) - 2) / 8) * (1 + Math.sin(z * 0.2 + x * 0.1)) - 0.1;
-export const cableAt = (z: number): V3 => { const x = 0.35 * Math.sin(z * 0.32); return [x, seaY(x, z) + 0.045, z]; };
-export const groundY = (set: SetId, x: number, z: number) => (set === 'sea' ? seaY(x, z) : set === 'street' && z > 3.6 && z < 11 ? -0.13 : 0);
 
 // ---------- light set-ups ----------
 export type Pal = { sun: string; sunI: number; hemiTop: string; hemiBot: string; hemi: number; zen: string; hor: string; fog: string; elev: number; az: number; exp: number; fogNear: number; fogFar: number; cover: number; belly: string; amb: string; ambI: number; level: number; bloom: number; rim: number };
-const IN = { zen: '#4A7AC8', hor: '#E8E0D0', fog: '#8A94B0', elev: 0.6, az: 0.6, fogNear: 30, fogFar: 200, cover: 0.3, belly: '#C8CCDC', rim: 0 };
+const IN = { sun: '#FFF0D8', sunI: 0, zen: '#4A7AC8', hor: '#E8E0D0', fog: '#8A94B0', elev: 0.6, az: 0.6, fogNear: 30, fogFar: 200, cover: 0.3, belly: '#C8CCDC', rim: 0 };
 export const PALS: Record<Tod, Pal> = {
-  morning: { sun: '#FFE9C4', sunI: 3.2, hemiTop: '#8C9CFF', hemiBot: '#6A5A8C', hemi: 1.0, zen: '#2E6AC8', hor: '#DCE8F0', fog: '#C4D6E6', elev: 0.62, az: 0.95, exp: 1.5, fogNear: 25, fogFar: 260, cover: 0.34, belly: '#C8CCDC', amb: '#DCDCFF', ambI: 0.5, level: 1.3, bloom: 0.14, rim: 0 },
-  evening: { sun: '#FFA04E', sunI: 3.4, hemiTop: '#7A78E0', hemiBot: '#5A3A78', hemi: 0.85, zen: '#3A4A9C', hor: '#FFB070', fog: '#D89A88', elev: 0.22, az: 1.15, exp: 1.35, fogNear: 22, fogFar: 220, cover: 0.4, belly: '#E89A78', amb: '#A89CFF', ambI: 0.3, level: 1.15, bloom: 0.3, rim: 0.6 },
-  night: { sun: '#8CA4FF', sunI: 0.5, hemiTop: '#3A48C0', hemiBot: '#1E1436', hemi: 0.75, zen: '#0A1238', hor: '#2C3A7A', fog: '#1E2858', elev: 0.7, az: -0.8, exp: 1.35, fogNear: 14, fogFar: 120, cover: 0.1, belly: '#26305C', amb: '#C0B4F0', ambI: 0.14, level: 1.0, bloom: 0.36, rim: 0.8 },
-  lamp: { ...IN, sun: '#FFF0D8', sunI: 0, hemiTop: '#7C86F0', hemiBot: '#5A3E80', hemi: 0.8, exp: 1.15, amb: '#8E8CFF', ambI: 0.08, level: 1.45, bloom: 0.3 },
-  lampEve: { ...IN, sun: '#FFB070', sunI: 0, hemiTop: '#5258E8', hemiBot: '#3A2470', hemi: 0.5, exp: 1.1, amb: '#6E6CFF', ambI: 0.055, level: 1.4, bloom: 0.42 },
-  shop: { ...IN, sun: '#FFFFFF', sunI: 0, hemiTop: '#8088F0', hemiBot: '#4A3478', hemi: 0.75, exp: 1.1, amb: '#8E8CFF', ambI: 0.07, level: 1.4, bloom: 0.26 },
-  sky: { sun: '#FFF0D0', sunI: 3.2, hemiTop: '#9CB0FF', hemiBot: '#6A6AB0', hemi: 1.2, zen: '#2A66C8', hor: '#CFE4F4', fog: '#B8D4EA', elev: 0.6, az: 0.9, exp: 1.3, fogNear: 60, fogFar: 500, cover: 0.2, belly: '#C8D0E4', amb: '#DCDCFF', ambI: 0.5, level: 1.3, bloom: 0.14, rim: 0 },
-  deep: { sun: '#4C8CFF', sunI: 0.7, hemiTop: '#2E62D8', hemiBot: '#1A1450', hemi: 0.7, zen: '#0A2058', hor: '#0C2A66', fog: '#0B2358', elev: 1.2, az: 0.4, exp: 1.5, fogNear: 2, fogFar: 26, cover: 0, belly: '#0A1840', amb: '#6E8CFF', ambI: 0.1, level: 1, bloom: 0.45, rim: 0.6 },
+  lamp: { ...IN, hemiTop: '#7C86F0', hemiBot: '#5A3E80', hemi: 0.8, exp: 1.15, amb: '#8E8CFF', ambI: 0.08, level: 1.45, bloom: 0.3 },
+  lampEve: { ...IN, hemiTop: '#5258E8', hemiBot: '#3A2470', hemi: 0.5, exp: 1.1, amb: '#6E6CFF', ambI: 0.055, level: 1.4, bloom: 0.42 },
+  inside: { ...IN, fog: '#2A2450', fogNear: 14, fogFar: 40, hemiTop: '#7C86F0', hemiBot: '#4A3478', hemi: 0.9, exp: 1.25, amb: '#8E8CFF', ambI: 0.08, level: 1.4, bloom: 0.26 },
+  die: { ...IN, fog: '#5A4A9C', fogNear: 10, fogFar: 62, hemiTop: '#8A90FF', hemiBot: '#6A3E90', hemi: 1.1, exp: 1.25, amb: '#A89CFF', ambI: 0.1, level: 1.4, bloom: 0.24 },
+  metal: { ...IN, fog: '#3A1E4A', fogNear: 7, fogFar: 34, hemiTop: '#7A6CF0', hemiBot: '#5A2450', hemi: 0.9, exp: 1.3, amb: '#9A8CFF', ambI: 0.1, level: 1.4, bloom: 0.26 },
+  fins: { ...IN, fog: '#0C1A4A', fogNear: 8, fogFar: 46, hemiTop: '#3A58E8', hemiBot: '#2A1460', hemi: 0.75, exp: 1.3, amb: '#8C9CFF', ambI: 0.09, level: 1.3, bloom: 0.34 },
+  euv: { ...IN, fog: '#1E1650', fogNear: 12, fogFar: 50, hemiTop: '#5A58E8', hemiBot: '#3A1E70', hemi: 0.9, exp: 1.25, amb: '#9A8CFF', ambI: 0.09, level: 1.3, bloom: 0.34 },
+  city: { ...IN, fog: '#2A2070', fogNear: 22, fogFar: 120, hemiTop: '#5A60F0', hemiBot: '#4A2080', hemi: 0.9, exp: 1.3, amb: '#A89CFF', ambI: 0.1, level: 1.3, bloom: 0.34 },
+  edge: { ...IN, fog: '#3A2A80', fogNear: 10, fogFar: 46, hemiTop: '#7C86F0', hemiBot: '#5A2E88', hemi: 1.0, exp: 1.25, amb: '#A89CFF', ambI: 0.1, level: 1.4, bloom: 0.24 },
 };
 export const palette = (t: number): Pal => PALS[todOf(shotNo(t))];
 export const sunDir = (t: number): V3 => { const p = palette(t); return [Math.sin(p.az) * Math.cos(p.elev), Math.sin(p.elev), Math.cos(p.az) * Math.cos(p.elev)]; };
@@ -76,33 +83,35 @@ const K = (): Key[] => {
     const a = cutOf(n), b = cutOf(n + 1);
     ks.forEach(([u, p, l, f, x], i) => out.push({ t: i === 0 ? a : u <= 1 ? a + u * (b - a) : u, p, l, f, cut: i === 0, ap: 10, ...x }));
   };
-  shot(1, [0, [0.75, 1.66, 2.5], [0.22, 1.36, -1.05], 47, { ap: 11 }], [ws(4), [0.5, 1.6, 2.1], [0.24, 1.38, -1.05], 46, { ap: 12 }], [1, [0.35, 1.55, 1.75], [0.24, 1.39, -1.05], 46, { ap: 12 }]);
-  shot(2, [0, [-0.9, 1.75, 2.9], [0.85, 1.2, -1.4], 54], [ws(14), [-0.5, 1.72, 2.5], [0.95, 1.22, -1.4], 53], [ws(15) + 0.15, [1.75, 1.5, -0.55], [2.2, 1.38, -2.25], 47], [1, [1.85, 1.47, -0.75], [2.2, 1.38, -2.25], 45]);
-  shot(3, [0, [-0.9, 1.1, 5.4], [0, 1.5, -1.5], 54, { ap: 8 }], [1, [0.3, 4.6, 10.2], [0, 1.6, -2.5], 56, { ap: 7 }]);
-  shot(4, [0, [0.75, 1.55, 2.75], [-0.08, 1.2, -0.9], 48, { ap: 10 }], [1, [-0.45, 1.48, 2.35], [0.0, 1.22, -0.9], 48, { ap: 10 }]);
-  shot(5, [0, [-2.7, 1.5, 7.6], [-2.95, 1.12, 0.9], 47], [1, [-2.95, 1.45, 6.9], [-2.95, 1.15, 0.9], 47]);
-  shot(6, [0, [-0.9, 2.1, 4.1], [0.7, 1.15, -1.8], 54, { ap: 8 }], [1, [0.2, 1.8, 3.7], [0.83, 1.15, -1.7], 52, { ap: 9 }]);
-  shot(7, [0, [0.5, 1.48, 0.35], [0.84, 1.03, -0.98], 42, { ap: 12 }], [1, [0.8, 1.36, -0.38], [0.85, 1.04, -0.98], 40, { ap: 12 }]);
-  shot(8, [0, [1.0, 1.45, 4.3], [0.85, 1.22, -1.5], 49, { ap: 9 }], [1, [0.75, 1.45, 3.7], [0.85, 1.22, -1.5], 49, { ap: 9 }]);
-  shot(9, [0, [0.6, 1.52, 2.3], [-0.02, 1.3, -1.5], 48, { ap: 11 }], [ws(65), [0.5, 1.5, 2.05], [0.08, 1.31, -1.5], 48, { ap: 11 }], [1, [0.55, 1.48, 1.5], [0.26, 1.33, -1.5], 46, { ap: 12 }]);
-  shot(10, [0, [0.75, 1.4, 2.4], [1.2, 1.2, -1.3], 48, { ap: 11 }], [1, [1.05, 1.4, 2.0], [1.22, 1.22, -1.3], 48, { ap: 11 }]);
-  shot(11, [0, [-0.7, 1.75, 1.0], [-1.6, 1.2, -3.6], 52], [ws(78), [-1.3, 1.55, 0.0], [-1.78, 1.22, -3.6], 49], [1, [-1.65, 1.5, -0.6], [-1.85, 1.24, -3.7], 48]);
-  shot(12, [0, [-0.7, 1.55, 3.9], [-2.75, 0.98, -0.6], 50], [1, [-0.95, 1.45, 3.1], [-2.7, 1.05, -0.8], 50]);
-  shot(13, [0, [7.6, 2.0, 8.0], [0.8, 1.5, 4.9], 50], [1, [6.4, 1.8, 7.2], [0.8, 1.55, 4.85], 50]);
-  shot(14, [0, [5.6, 1.6, 10.4], [3.3, 1.2, 6.6], 46, { ap: 11 }], [1, [4.5, 1.45, 9.6], [3.2, 1.25, 6.6], 43, { ap: 12 }]);
-  shot(15, [0, [-0.95, 1.55, 1.75], [0.05, 1.2, -0.7], 47, { ap: 13, fd: 2.3 }], [1, [0.35, 1.45, 1.65], [0.1, 1.24, -0.7], 46, { ap: 13, fd: 2.0 }]);
-  shot(16, [0, [-1.8, 1.1, -1.75], [-2.2, 0.72, -3.9], 46], [1, [-2.05, 0.9, -2.1], [-2.2, 0.66, -3.9], 45]);
-  shot(17, [0, [-0.5, 1.45, -1.6], [0, 1.2, -4.1], 48], [1, [0.15, 1.3, -2.2], [0.05, 1.2, -4.1], 46]);
-  shot(18, [0, [-13.6, 1.5, 7.9], [-4, 1.35, 7.1], 50, { ap: 6 }], [1, [-12.2, 1.7, 7.8], [-4, 1.4, 7.1], 50, { ap: 6 }]);
-  shot(19, [0, [1.5, 7.2, 15], [0, 8.4, 0], 50, { ap: 5 }], [ws(124), [0.5, 7.0, 12], [0, 7.8, 0], 50, { ap: 5 }], [1, [0.2, 5.0, 10.5], [0, 3.6, 0], 52, { ap: 5 }]);
-  shot(20, [0, [1.6, 5.2, 8.5], [0.2, 0.2, -1.5], 54, { ap: 7 }], [ws(129), [0.9, 1.15, 3.6], [0.1, 0.15, -0.8], 50, { ap: 9 }], [ws(133) + 0.1, [0.75, 0.55, 1.55], [0.22, 0.1, 0.35], 44, { ap: 10, fd: 1.4 }], [1, [0.95, 0.75, 2.7], [0.2, 0.35, -2.5], 50, { ap: 8, fd: 3 }]);
-  shot(21, [0, [0.95, 0.62, 2.6], [0.1, 0.4, -2.2], 50, { ap: 8, fd: 3 }], [ws(147), [0.7, 0.6, 2.0], [0.05, 0.42, -1.6], 48, { ap: 8, fd: 2.4 }], [1, [0.45, 0.6, 1.7], [0.0, 0.42, -1.6], 47, { ap: 8, fd: 2.4 }]);
-  shot(22, [0, [-1.9, 3.4, 9.2], [0.1, 1.2, -0.1], 52, { ap: 7 }], [1, [0.35, 1.8, 7.4], [0.12, 1.15, -0.1], 51, { ap: 8 }]);
-  shot(23, [0, [0.35, 1.7, 4.5], [0, 1.2, -1.6], 49, { ap: 9, fd: 6.0 }], [1, [-0.05, 1.65, 4.0], [0, 1.22, -1.6], 49, { ap: 9, fd: 5.6 }]);
-  shot(24, [0, [0.35, 1.55, 1.2], [0.85, 1.36, -1.6], 45, { ap: 12 }], [1, [0.5, 1.52, 0.65], [0.85, 1.38, -1.6], 43, { ap: 13 }]);
-  shot(25, [0, [-0.3, 1.55, 1.3], [-0.85, 1.34, -1.6], 45, { ap: 12 }], [1, [-0.55, 1.5, 0.85], [-0.85, 1.37, -1.6], 45, { ap: 12 }]);
-  shot(26, [0, [-0.75, 1.6, 1.7], [-0.25, 1.0, -0.35], 46, { ap: 12 }], [ws(185), [-0.1, 1.4, 1.35], [0.15, 1.05, -0.25], 44, { ap: 12 }], [ws(188), [0.42, 1.24, 0.75], [0.45, 1.1, -0.15], 42, { ap: 12 }], [1, [0.44, 1.2, 0.6], [0.45, 1.11, -0.15], 40, { ap: 12 }]);
-  shot(27, [0, [-1.6, 2.5, 7.4], [1.6, 1.2, -0.6], 48, { ap: 8 }], [ws(195), [1.1, 1.75, 5.3], [2.03, 1.15, -0.6], 47, { ap: 8 }], [1, [1.8, 1.65, 4.8], [2.05, 1.16, -0.6], 47, { ap: 9 }]);
+  shot(1, [0, [0.5, 1.22, 0.56], [0.04, 1.1, -0.24], 46, { ap: 12, fd: 0.8 }], [1, [-0.3, 1.5, 1.75], [0.24, 1.24, -0.6], 49, { ap: 10, fd: 2.4 }]);
+  shot(2, [0, [0.1, 1.5, 0.95], [0.42, 1.4, -1.05], 48, { ap: 12 }], [1, [0.28, 1.48, 0.62], [0.42, 1.44, -1.05], 46, { ap: 12 }]);
+  shot(3, [0, [-0.7, 1.6, 2.2], [0.06, 1.25, -0.6], 51], [1, [-0.2, 1.52, 1.95], [0.06, 1.28, -0.6], 51]);
+  shot(4, [0, [0.1, 1.5, 1.55], [-0.12, 1.3, -0.1], 50], [T.shrink, [0, 1.42, 1.2], [-0.12, 1.2, -0.08], 48], [1, [-0.02, 1.06, 0.42], [-0.08, 0.99, -0.08], 46, { ap: 12 }]);
+  shot(5, [0, [-0.6, 9.5, 5.5], [-0.6, 0, 0.2], 54, { ap: 7 }], [T.glass + 0.1, [-1.3, 4.3, 4.2], [-1.5, 0, 0.0], 56, { ap: 7 }], [T.battery, [-1.6, 2.9, 4.0], [-1.7, 0.2, -0.9], 56, { ap: 9 }], [1, [0.6, 1.7, 0.4], [1.2, 0.1, -3.0], 54, { ap: 10 }]);
+  shot(6, [0, [1.6, 2.9, 1.5], [1.9, 0.3, -3.4], 50, { ap: 10 }], [1, [1.85, 2.4, 1.0], [1.93, 0.3, -3.4], 50, { ap: 10 }]);
+  shot(7, [0, [-1.6, 1.0, 7.6], [0.25, 2.4, -1.4], 59, { ap: 8 }], [1, [-0.9, 1.5, 6.6], [0.3, 1.7, -1.4], 59, { ap: 9 }]);
+  shot(8, [0, [-0.5, 1.9, 5.8], [0.5, 1.6, -1.9], 59, { ap: 9 }], [1, [0.1, 1.5, 4.9], [0.5, 1.45, -1.9], 59, { ap: 10 }]);
+  shot(9, [0, [1.0, 43.2, 6.2], [0, 38.2, -0.2], 56, { ap: 8 }], [1, [0.3, 42.4, 4.2], [0, 37.2, -0.2], 58, { ap: 9 }]);
+  const py = (n: number) => platY(cutOf(n) + 0.001);
+  shot(10, [0, [-0.5, py(10) + 1.9, 4.7], [0, py(10) + 0.9, -0.2], 56, { ap: 10 }], [1, [0.5, py(11) + 1.5, 4.3], [0, py(11) + 1.0, -0.2], 56, { ap: 10 }]);
+  shot(11, [0, [0.9, 0.5, 5.4], [0, 19, -0.8], 72, { ap: 7, fd: 16 }], [1, [0.4, 0.7, 5.6], [0, 8.0, -0.8], 72, { ap: 8, fd: 8 }]);
+  shot(12, [0, [0.3, 2.1, 4.1], [0, 1.95, 0], 52, { ap: 10 }], [1, [0.1, 2.0, 3.5], [0, 2.0, 0], 52, { ap: 11 }]);
+  shot(13, [0, [-0.3, 1.5, 2.1], [0.32, 1.3, -0.7], 49, { ap: 10 }], [1, [0.1, 1.52, 1.5], [0.4, 1.38, -0.9], 50, { ap: 11 }]);
+  shot(14, [0, [1.7, 1.3, 4.8], [0.9, 1.5, -3.0], 60, { ap: 8, fd: 5 }], [T.lights, [1.6, 1.8, 5.2], [0.9, 1.5, -3.0], 60, { ap: 8, fd: 5 }], [1, [1.4, 4.2, 7.4], [0.7, 1.2, -4.0], 60, { ap: 7, fd: 8 }]);
+  shot(15, [0, [0.9, 2.5, 2.6], [0.0, 2.15, 0], 42, { ap: 10 }], [T.atoms - 0.1, [0.2, 2.5, 0.85], [0, 2.4, 0], 40, { ap: 8 }], [1, [0.12, 2.48, 0.7], [0, 2.4, 0], 40, { ap: 8 }]);
+  shot(16, [0, [2.2, 3.4, 3.4], [0.2, 1.4, -2.0], 56, { ap: 9 }], [1, [1.9, 3.0, 2.8], [0.3, 1.4, -2.4], 56, { ap: 9 }]);
+  shot(17, [0, [2.1, 3.5, 3.0], [0.5, 2.1, -3.0], 58, { ap: 9 }], [T.no, [1.7, 2.9, 2.5], [0.55, 2.25, -3.0], 58, { ap: 10 }], [1, [1.4, 2.6, 2.1], [0.6, 2.25, -3.0], 58, { ap: 10 }]);
+  shot(18, [0, [1.0, 1.9, 3.6], [0.7, 2.2, -2.2], 56, { ap: 10, fd: 5.2 }], [1, [0.5, 2.2, 5.4], [0.45, 2.4, -2.2], 56, { ap: 9, fd: 7.0 }]);
+  shot(19, [0, [-0.7, 1.8, 5.0], [0.0, 1.3, -0.4], 54, { ap: 9 }], [1, [0.2, 1.55, 4.2], [-0.02, 1.25, -0.4], 54, { ap: 10 }]);
+  shot(20, [0, [1.8, 3.2, 9.6], [-0.1, 2.4, 0], 58, { ap: 7 }], [1, [1.2, 2.9, 8.6], [-0.1, 2.5, 0], 58, { ap: 7 }]);
+  shot(21, [0, [0.9, 4.3, 3.0], [-0.1, 4.1, -1.6], 48, { ap: 10 }], [1, [0.3, 4.2, 1.9], [-0.05, 4.1, -1.6], 48, { ap: 10 }]);
+  shot(22, [0, [1.9, 4.6, 8.4], [0, 3.0, 0.8], 54, { ap: 8 }], [1, [0.7, 3.3, 7.0], [0, 1.0, 2.6], 52, { ap: 9 }]);
+  shot(23, [0, [-0.8, 1.8, 6.2], [0.1, 1.6, -3], 60, { ap: 8, fd: 6.4 }], [1, [0.6, 4.6, 9.6], [0, 1.4, -5], 60, { ap: 7, fd: 10 }]);
+  shot(24, [0, [-0.9, 2.4, 6.6], [0.0, 0.8, -0.8], 56, { ap: 9 }], [1, [-0.4, 2.6, 6.3], [0, 0.9, -0.8], 56, { ap: 9 }]);
+  shot(25, [0, [0.6, 2.9, 6.6], [0, 1.0, -0.8], 56, { ap: 9 }], [1, [0.1, 3.6, 7.4], [0, 1.0, -1.2], 56, { ap: 8 }]);
+  shot(26, [0, [0.4, 2.6, 7.5], [0, 1.2, -6], 60, { ap: 8, fd: 10 }], [1, [0.8, 25, 27], [0, 0, -9], 58, { ap: 4, fd: 40 }]);
+  shot(27, [0, [0.75, 1.62, 2.0], [0.34, 1.28, -0.5], 50, { ap: 10 }], [1, [0.6, 1.55, 1.65], [0.36, 1.27, -0.5], 50, { ap: 10 }]);
+  shot(28, [0, [0.28, 1.22, 0.6], [0.1, 1.1, -0.1], 44, { ap: 10 }], [1, [0.12, 1.13, 0.4], [0.1, 1.1, -0.1], 44, { ap: 9 }]);
   return out;
 };
 let KEYS: Key[] | null = null;
