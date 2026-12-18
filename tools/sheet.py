@@ -1,7 +1,8 @@
-# python tools/sheet.py <prefix> -> out/stills/<prefix>_sheet.jpg : every still with that prefix in a row, labelled with its frame
+# python tools/sheet.py <prefix> -> out/<project>/<run>/stills/<prefix>_sheet.jpg : every still with that prefix in a row, labelled with its frame
 import sys, glob, os, re
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from paths import OUT_DIR
 from PIL import Image, ImageDraw
-p = sys.argv[1]; root = os.path.join(os.path.dirname(__file__), '..', 'out', 'stills')
+p = sys.argv[1]; root = os.path.join(OUT_DIR, 'stills')
 fs = sorted(glob.glob(os.path.join(root, p + '_*.jpg')), key=lambda f: int(re.findall(r'_(\d+)\.jpg$', f)[0]) if re.findall(r'_(\d+)\.jpg$', f) else 0)
 fs = [f for f in fs if not f.endswith('_sheet.jpg')]
 W, H = 360, 640; cols = min(len(fs), int(sys.argv[2]) if len(sys.argv) > 2 else 7); rows = (len(fs) + cols - 1) // cols

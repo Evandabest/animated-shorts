@@ -28,7 +28,7 @@ The rest of this page explains what each step does.
 
 ## 1. Write the script as short lines
 
-`voice/script.json` holds one entry per line: `[id, text, speed %]`. This film has 18 lines, at speeds from 0 to +18.
+`voice/<project>/script.json` holds one entry per line: `[id, text, speed %]`. This film has 18 lines, at speeds from 0 to +18.
 
 - Spell numbers out ("eight a.m.", "four thousand dollars") so they are read correctly.
 - Keep each line to one thought. A bad line can then be redone alone.
@@ -36,11 +36,11 @@ The rest of this page explains what each step does.
 
 ## 2. Generate the lines
 
-`tools/audio.sh voice` starts Vocalize on port 8011, sends it each line, and stops it at the end. If it fails, look in `voice/build/server.log`.
+`tools/audio.sh voice` starts Vocalize on port 8011, sends it each line, and stops it at the end. If it fails, look in `server.log` in the run's build folder.
 
 Vocalize does two things per line: Microsoft's Edge-TTS speaks the text, then the Zhongli model (`voice/models/zhongli.pth`) converts that speech on this Mac. The first part needs the internet and sends the script text to Microsoft.
 
-Each line is one `POST /tts` and is saved as `voice/build/zh/<id>.wav`.
+Each line is one `POST /tts` and is saved as `voice/build/<project>/<run>/zh/<id>.wav`.
 
 | Setting | Value | What it does |
 |---|---|---|
@@ -62,14 +62,14 @@ Everything else is left at Vocalize's defaults.
 4. Joins them with hand-set gaps: 0.1-0.2 s normally, about 0.3 s before a turn. These are in `GAP` at the top of `tools/build_voice.py`, by line id. **A new script needs its own `GAP` entries, or the script stops with an error.**
 5. Runs the aligner (`engines/align_worker.py`) to find when each word starts and ends.
 
-It writes `voice/build/voice_tight.wav` and `src/words.json`, and prints the pace. Aim for 200-230 words a minute (this film: 226). It also lists words the aligner was unsure of; check those captions by eye.
+It writes `voice/build/<project>/<run>/voice_tight.wav` and `src/words.json`, and prints the pace. Aim for 200-230 words a minute (this film: 226). It also lists words the aligner was unsure of; check those captions by eye.
 
 Captions and shot cuts both read `src/words.json`. If any line changes, rerun this step and everything after it.
 
 ## 4. Check the words
 
 ```bash
-HF_HUB_OFFLINE=1 ~/.cache/watch/whisperx-venv/bin/python -P tools/transcribe.py voice/build/voice_tight.wav
+HF_HUB_OFFLINE=1 ~/.cache/watch/whisperx-venv/bin/python -P tools/transcribe.py voice/build/<project>/<run>/voice_tight.wav
 ```
 
 This check is the one step that uses something outside this folder: the speech recognition installed with the `watch` skill.
@@ -78,7 +78,7 @@ Compare the printed text with the script. Sound-alikes are fine ("for 112" for "
 
 ## 5. Build the mix
 
-Once the shots are cut, `tools/audio.sh mix` reads the cut times, key words and fast camera moves from `src/cues.ts`, then writes `public/mix.wav` and `voice/build/stems/`.
+Once the shots are cut, `tools/audio.sh mix` reads the cut times, key words and fast camera moves from `src/cues.ts`, then writes `public/mix.wav` and, in `voice/build/<project>/<run>/`, `mix.wav`, `stems/`, `cues.json` and `cam_moves.json`.
 
 | Layer | Where it comes from | Level before the final balance |
 |---|---|---|
@@ -98,8 +98,8 @@ The music, effect times and `ride` points in `mix.py` are written for this film.
 The render picks up `public/mix.wav` by itself. If only the sound changes, swap it in without rendering the picture again:
 
 ```bash
-ffmpeg -n -i out/OLD.mp4 -i public/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -movflags +faststart out/NEW.mp4
-ffmpeg -hide_banner -nostats -i out/NEW.mp4 -vn -af ebur128=peak=true -f null -
+ffmpeg -n -i out/<project>/<run>/OLD.mp4 -i public/mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -movflags +faststart out/<project>/<run>/NEW.mp4
+ffmpeg -hide_banner -nostats -i out/<project>/<run>/NEW.mp4 -vn -af ebur128=peak=true -f null -
 ```
 
 | Measure | Target | This film |

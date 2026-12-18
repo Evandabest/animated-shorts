@@ -6,10 +6,11 @@
 // Then prints the hold lengths and head tilts, so a twitchy or frozen performance shows up as numbers.
 import { buildSync } from 'esbuild';
 import path from 'node:path';
+import { workDir, mk } from './paths.mjs';
 import { pathToFileURL } from 'node:url';
 const lead = process.argv.slice(2);
-buildSync({ stdin: { contents: "export { castAt } from './src/cast'; export { DURATION, FPS, camAt } from './src/cues';", resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: 'out/_cast.mjs', loader: { '.json': 'json' }, logLevel: 'error' });
-const C = await import(pathToFileURL(path.resolve('out/_cast.mjs')).href);
+buildSync({ stdin: { contents: "export { castAt } from './src/cast'; export { DURATION, FPS, camAt } from './src/cues';", resolveDir: process.cwd(), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', outfile: path.join(mk(workDir), '_cast.mjs'), loader: { '.json': 'json' }, logLevel: 'error' });
+const C = await import(pathToFileURL(path.join(workDir, '_cast.mjs')).href);
 const N = Math.round(C.DURATION * C.FPS), tracks = new Map();
 for (let f = 0; f < N; f++) {
   const t = f / C.FPS;

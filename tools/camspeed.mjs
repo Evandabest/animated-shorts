@@ -1,9 +1,12 @@
-// node tools/camspeed.mjs  ->  prints the camera's fast moves (peaks of linear + angular speed) and writes voice/cam_moves.json
+// node tools/camspeed.mjs  ->  prints the camera's fast moves (peaks of linear + angular speed) and writes voice/build/<project>/<run>/cam_moves.json
 // The mixer places a whoosh on each move's peak, so the sound follows the real camera path in src/cues.ts.
 import { buildSync } from 'esbuild';
 import fs from 'node:fs';
-buildSync({ entryPoints: ['src/cues.ts'], bundle: true, format: 'esm', platform: 'node', outfile: 'out/_cues.mjs', loader: { '.json': 'json' }, logLevel: 'error' });
-const C = await import('../out/_cues.mjs?' + Date.now());
+import { workDir, buildDir, mk } from './paths.mjs';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+buildSync({ entryPoints: ['src/cues.ts'], bundle: true, format: 'esm', platform: 'node', outfile: path.join(mk(workDir), '_cues.mjs'), loader: { '.json': 'json' }, logLevel: 'error' });
+const C = await import(pathToFileURL(path.join(workDir, '_cues.mjs')).href + '?' + Date.now());
 const { camAt, FPS, DURATION, shotStart } = C;
 const n = (x) => Math.hypot(x[0], x[1], x[2]);
 const sp = [];
@@ -31,4 +34,4 @@ for (let i = 1; i < sp.length - 1; i++) {
   }
 }
 for (const m of moves) console.log(`${m.t.toFixed(2)}  [${m.start.toFixed(2)}-${m.end.toFixed(2)}]  score ${m.s.toFixed(2)}  v ${m.v.toFixed(1)} m/s  ang ${m.ang.toFixed(1)} rad/s`);
-fs.writeFileSync('voice/cam_moves.json', JSON.stringify(moves.map((m) => ({ t: +m.t.toFixed(3), start: +m.start.toFixed(3), end: +m.end.toFixed(3), s: +m.s.toFixed(2), v: +m.v.toFixed(2) })), null, 0));
+fs.writeFileSync(path.join(mk(buildDir), 'cam_moves.json'), JSON.stringify(moves.map((m) => ({ t: +m.t.toFixed(3), start: +m.start.toFixed(3), end: +m.end.toFixed(3), s: +m.s.toFixed(2), v: +m.v.toFixed(2) })), null, 0));

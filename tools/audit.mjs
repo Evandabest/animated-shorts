@@ -1,8 +1,9 @@
-// node tools/audit.mjs [from] [to]  -> out/audit.jsonl (one line per frame), summary to stdout
+// node tools/audit.mjs [from] [to]  -> out/<project>/<run>/audit.jsonl (one line per frame), summary to stdout
 // Picture-based overlap audit: see src/audit.tsx.
 import path from 'node:path';
 import fs from 'node:fs';
 import os from 'node:os';
+import { outDir, mk } from './paths.mjs';
 import { bundle } from '@remotion/bundler';
 import { selectComposition, renderFrames } from '@remotion/renderer';
 
@@ -11,7 +12,7 @@ const serveUrl = await bundle({ entryPoint: path.join(root, 'src/index.ts') });
 const inputProps = { noAudio: true, noCaptions: true, audit: true };
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || 'Film', inputProps, chromiumOptions: { gl: 'angle' } });
 const a = Number(process.argv[2] ?? 0), b = Number(process.argv[3] ?? composition.durationInFrames - 1);
-const outFile = path.join(root, process.env.AUDIT_OUT || 'out/audit.jsonl');
+const outFile = process.env.AUDIT_OUT ? path.resolve(root, process.env.AUDIT_OUT) : path.join(mk(outDir), 'audit.jsonl');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-'));
 const rows = new Map();
 await renderFrames({

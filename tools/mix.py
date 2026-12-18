@@ -1,18 +1,18 @@
-# Soundtrack for the internet film: a sparse music-box score + effects from the earshot bank + synthesized beds, all timed from voice/cues.json.
-# Every time comes from voice/cues.json (node tools/dump_cues.mjs) and voice/cam_moves.json (node tools/camspeed.mjs), so sound
-# follows the picture. With no voice take yet (voice/build/voice_tight.wav missing) it builds music, effects and beds only.
-# Run with earshot's venv python:  <venv>/python tools/mix.py <project root>
-# Writes voice/build/stems/*.wav and public/mix.wav (48 kHz stereo: voice centre, instruments and whooshes panned, beds decorrelated).
+# Soundtrack for the internet film: a sparse music-box score + effects from the earshot bank + synthesized beds, all timed from cues.json.
+# Every time comes from voice/build/<project>/<run>/cues.json (node tools/dump_cues.mjs) and cam_moves.json (node tools/camspeed.mjs), so sound
+# follows the picture. With no voice take yet (voice_tight.wav missing in the run's build folder) it builds music, effects and beds only.
+# Run with earshot's venv python:  <venv>/python -P tools/mix.py   (project and run: project.json)
+# Writes voice/build/<project>/<run>/stems/*.wav, a copy of the mix there, and public/mix.wav (48 kHz stereo: voice centre, instruments and whooshes panned, beds decorrelated).
 import json, subprocess, re, sys, wave, os
 import numpy as np
 from earshot.forge import bank
 
 SR = 48000
-ROOT = sys.argv[1]
-CUE = json.load(open(ROOT + "/voice/cues.json"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from paths import ROOT, BUILD_DIR
+CUE = json.load(open(BUILD_DIR + "/cues.json"))
 DUR = CUE["duration"]
 N = int(DUR * SR)
-os.makedirs(ROOT + "/voice/build/stems", exist_ok=True)
+os.makedirs(BUILD_DIR + "/stems", exist_ok=True)
 rng = np.random.default_rng(11)
 
 def read_wav(p, af=None, ch=1):
@@ -28,7 +28,7 @@ def write_wav(p, y):
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes(d.tobytes())
 
 def lufs(y):
-    tmp = ROOT + "/voice/build/_m.wav"; write_wav(tmp, y)
+    tmp = BUILD_DIR + "/_m.wav"; write_wav(tmp, y)
     out = subprocess.run(["ffmpeg", "-nostats", "-i", tmp, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
     I = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", out)[-1]); LRA = float(re.findall(r"LRA:\s+([\d.]+) LU", out)[-1])
     tp = re.findall(r"Peak:\s+(-?[\d.inf]+) dBFS", out)
@@ -58,7 +58,7 @@ def place(buf, y, t, gain_db=0.0, align="onset", pan=0.0):
 
 
 T, C = CUE["anchors"], CUE["cuts"] + [DUR]
-MOVES = json.load(open(ROOT + "/voice/cam_moves.json"))
+MOVES = json.load(open(BUILD_DIR + "/cam_moves.json"))
 tt = np.arange(N) / SR
 music, fx = np.zeros((N, 2)), np.zeros((N, 2))
 PAN = {"mallet/glock": -0.5, "mallet/celesta": 0.5, "pluck/kalimba_soft": -0.1, "mallet/pluck": 0.35}
@@ -150,7 +150,7 @@ tb = tt - s(183); on = (tt > s(183)) & (tt < C[26]) & ((np.floor(np.maximum(tb, 
 buzz += (np.sign(np.sin(2 * np.pi * 155 * tt)) * 0.06 * np.convolve(on.astype(float), np.ones(400) / 400, "same"))[:, None]
 amb += birds * 0.5 + crick * 0.5 + crack * 0.6 + buzz
 
-vpath = ROOT + "/voice/build/voice_tight.wav"
+vpath = BUILD_DIR + "/voice_tight.wav"
 voice = np.zeros((N, 2))
 if os.path.exists(vpath):
     v = read_wav(vpath, "highpass=f=70,acompressor=threshold=-24dB:ratio=1.5:attack=5:release=80:makeup=1")
@@ -165,16 +165,16 @@ bed = music + fx + amb
 bed *= 10 ** ((-14.0 - 16.5 - lufs(bed)[0]) / 20)          # 16.5 LU under the voice
 mix = voice + bed
 mix *= np.clip((DUR - tt) / 0.4, 0, 1)[:, None]
-write_wav(ROOT + "/voice/build/mix_prelimit.wav", mix)
+write_wav(BUILD_DIR + "/mix_prelimit.wav", mix)
 gain_db = 0.0
 for _ in range(4):
     af = f"volume={gain_db}dB,aresample=192000,alimiter=limit=0.74:attack=3:release=60:level=false,aresample=48000"
-    mix = read_wav(ROOT + "/voice/build/mix_prelimit.wav", af, ch=2)[:N]
+    mix = read_wav(BUILD_DIR + "/mix_prelimit.wav", af, ch=2)[:N]
     I = lufs(mix)[0]
     if abs(I + 14.0) < 0.2: break
     gain_db += -14.0 - I
 os.makedirs(ROOT + "/public", exist_ok=True)
-for name, y in [("voice", voice), ("music", music), ("fx", fx), ("amb", amb), ("bed", bed)]: write_wav(ROOT + f"/voice/build/stems/{name}.wav", y)
-write_wav(ROOT + "/public/mix.wav", mix)
+for name, y in [("voice", voice), ("music", music), ("fx", fx), ("amb", amb), ("bed", bed)]: write_wav(BUILD_DIR + f"/stems/{name}.wav", y)
+write_wav(ROOT + "/public/mix.wav", mix); write_wav(BUILD_DIR + "/mix.wav", mix)
 Im, LRA, TP = lufs(mix)
 print(json.dumps({"dur": DUR, "voice": os.path.exists(vpath), "mix_LUFS": Im, "mix_LRA": LRA, "mix_truepeak_dBFS": TP, "whooshes": len(MOVES)}))

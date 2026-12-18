@@ -1,6 +1,6 @@
 # Shrink every real silence (measured, not aligned) to a target, cutting from its middle, then time-stretch.
 # Word times from the ElevenLabs alignment are mapped through the cuts and the stretch.
-# python tools/tighten3.py voice/take_v1.mp3 voice/take_v1_alignwords.json voice/build/voice_tight.wav TEMPO
+# python tools/tighten3.py voice/take_v1.mp3 voice/take_v1_alignwords.json <build dir>/voice_tight.wav TEMPO
 import json, subprocess, re, wave, sys
 import numpy as np
 SR = 48000
