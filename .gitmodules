@@ -1,0 +1,3 @@
+[submodule "engines/vocalize"]
+	path = engines/vocalize
+	url = https://github.com/Evandabest/Vocalize.git

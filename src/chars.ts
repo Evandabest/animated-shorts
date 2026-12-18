@@ -1,0 +1,11 @@
+// The cast, in the locked look (one body plan, costume changes only). Hero marker: YOU wear a yellow beanie. Nobody else wears yellow on the head.
+import { CharSpec } from './draw';
+const BASE = { eyes: 'half', mouth: 'line', brow: 0, armL: 0.3, armR: 0.3, legL: 0.05, legR: -0.05, bendL: 20, bendR: 20 } as const;
+export const YOU: CharSpec = { ...BASE, coat: '#2F7F86', trousers: '#3A4468', accent: '#F2B632', outfit: 'oilskin', hat: 'beanie', hatCol: '#F4B62A', headShape: 'bean', headTilt: 0.05, bodyShape: 'bean' };
+export const GREG: CharSpec = { ...BASE, coat: '#A8482E', trousers: '#5A4A3A', accent: '#F0DDB0', outfit: 'tweed', specs: true, headShape: 'egg', headTilt: -0.04, bodyShape: 'barrel', mustache: true, beard: '#8A8580', beardStyle: 'stache', hairStyle: 'side', hairCol: '#8A8580' };
+export const CLERK: CharSpec = { ...BASE, coat: '#3E8A4E', trousers: '#2E3440', accent: '#F4EEE0', outfit: 'apron', hat: 'visor', hatCol: '#2F7A44', headShape: 'squircle', headTilt: 0.03, bodyShape: 'bean', hairStyle: 'bun', hairCol: '#4A2A1E' };
+export const BOSS: CharSpec = { ...BASE, coat: '#39415E', trousers: '#2C3248', accent: '#C8372E', tie: '#C8372E', outfit: 'suit', headShape: 'squircle', headTilt: -0.05, bodyShape: 'stout', hairStyle: 'slick', hairCol: '#2A2024', jowls: true };
+export const DRIVER: CharSpec = { ...BASE, coat: '#3F6EA8', trousers: '#33405A', accent: '#E8E0CC', outfit: 'overalls', hat: 'workcap', hatCol: '#C8452E', headShape: 'bean', headTilt: -0.04, bodyShape: 'barrel', mustache: true, beard: '#3A2620', beardStyle: 'full' };
+export const LADY: CharSpec = { ...BASE, coat: '#8A4A8E', trousers: '#4A3048', accent: '#F0C8D8', outfit: 'lady', headShape: 'egg', headTilt: 0.05, bodyShape: 'bell', hairStyle: 'curls', hairCol: '#B8B0B8', earrings: true };
+export const KID: CharSpec = { ...BASE, coat: '#D85C3A', trousers: '#3A5A88', accent: '#F4EEE0', outfit: 'oilskin', headShape: 'round', headTilt: 0.04, bodyShape: 'bean', hairStyle: 'forelock', hairCol: '#5A3420' };
+export const DAD: CharSpec = { ...BASE, coat: '#4E7A5A', trousers: '#5C5648', accent: '#E8D8A8', outfit: 'worker', headShape: 'squircle', headTilt: -0.04, bodyShape: 'barrel', hairStyle: 'curls', hairCol: '#2A1E1A' };

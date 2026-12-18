@@ -1,0 +1,28 @@
+{
+  "channel": {
+    "name": "",
+    "handle": ""
+  },
+  "host": {
+    "use_host": false
+  },
+  "voice": {
+    "provider": "other (Vocalize, local: Edge-TTS en-US-AndrewNeural converted with an RVC model)",
+    "voice_name": "Zhongli",
+    "voice_id": "zhongli",
+    "model": "voice/models/zhongli.pth",
+    "accent": "American",
+    "persona": "adult male, calm and dry",
+    "language": "English",
+    "commercial_use_confirmed": false
+  },
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "workspace": {
+    "projects_folder": "/Users/evandabest/projects/animated-shorts",
+    "renders_folder": "/Users/evandabest/projects/animated-shorts/out"
+  }
+}

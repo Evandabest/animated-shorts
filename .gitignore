@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Render output & logs
+out/
+*.log
+.remotion/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large engine artifacts (python env, model weights)
+engines/earshot_env/
+engines/aligner/*.safetensors
+engines/aligner/*.bin
+*.safetensors
+*.ckpt
+*.pt
+*.onnx
+
+# Generated voice/audio (regenerable; large)
+voice/build/
+voice/models/
+public/mix.wav
+
+# Env / secrets
+.env
+.env.*
+*.key
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local skills
+skills/
