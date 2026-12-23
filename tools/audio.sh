@@ -1,6 +1,8 @@
 #!/bin/bash
 # Every audio step, using only the tools inside this folder. Works from anywhere, and after the folder is moved or renamed.
 #   tools/audio.sh voice              speak script.json through Vocalize as one joined take (/tts/batch), with manifest.json of line positions
+#   tools/audio.sh voice --lines      the same result, one request per line (/tts)
+#   tools/audio.sh voice id [id ...]  redo only these lines, then join the script again
 #   tools/audio.sh time               time every word -> voice/build/<project>/<run>/voice_tight.wav, src/words.json
 #   tools/audio.sh mix                music, effects and voice -> public/mix.wav
 set -euo pipefail
