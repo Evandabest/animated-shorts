@@ -21,10 +21,17 @@ engines/aligner/*.bin
 *.pt
 *.onnx
 
-# Generated voice/audio (regenerable; large)
-voice/build/
-voice/models/
+# Generated audio
 public/mix.wav
+public/mix_words.json
+
+# Film content: kept on this machine only, never pushed
+/films/
+/voice/
+*_NOTES.md
+/PRODUCTION_BRIEF.md
+/SETS.md
+/demo_sheet.jpg
 
 # Env / secrets
 .env

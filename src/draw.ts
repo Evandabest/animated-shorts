@@ -24,6 +24,7 @@ export type CharSpec = {
   coat: string; trousers: string; accent: string; hat?: Hat; hatCol?: string;
   beard?: string; specs?: boolean; chops?: boolean; mustache?: boolean;
   eyes: Eyes; mouth: Mouth; brow: number; look?: number;
+  browWeight?: number; noseSize?: number; mouthDY?: number;
   tint?: string; sweat?: boolean; steam?: boolean; ears?: boolean;
   armL: number; armR: number; legL: number; legR: number;
   propR?: Prop; propL?: Prop; pack?: string; scarf?: string; blanket?: string; starry?: boolean; chewPh?: number;
@@ -51,7 +52,7 @@ export type CharSpec = {
   stripes?: number;
   // the 1860s kit (acw.ts): musket/axe/shovel/sword angle (rad), a fixed bayonet, dirt on the shovel, flag wave phase
   propAng?: number; bayonet?: boolean; dirt?: number; flagPh?: number;
-  tie?: string; hairStyle?: 'swept' | 'slick' | 'forelock' | 'bun' | 'curls' | 'side'; hairCol?: string; glasses?: boolean; bigEars?: boolean; signTxt?: string; stamp?: number; paperTxt?: string;
+  tie?: string; hairStyle?: 'swept' | 'slick' | 'forelock' | 'bun' | 'curls' | 'side' | 'bob'; hairCol?: string; glasses?: boolean; bigEars?: boolean; signTxt?: string; stamp?: number; paperTxt?: string;
   robe?: boolean; earrings?: boolean; collar?: boolean; epaulettes?: string; shadeSide?: 1 | -1; paperHead?: string; tearDrops?: number; soot?: boolean; sand?: number; lump?: number; itch?: number; smokePh?: number;
 };
 
@@ -1204,6 +1205,19 @@ function drawCharInner(g: CanvasRenderingContext2D, s: CharSpec) {
   g.save(); headT();
   if (s.beard && s.beardStyle === 'chin' && !s.back) chinBeard(g, s, hx, hy, hr, LINE);
   if (s.braids && !s.back) braids(g, s, hx, hy, LINE);
+  if (s.hairStyle === 'bob' && !s.back) {
+    g.fillStyle = s.hairCol ?? '#763922';
+    g.strokeStyle = LINE; g.lineWidth = 6.5;
+    g.beginPath();
+    g.moveTo(hx - 53, hy - 51);
+    g.bezierCurveTo(hx - 105, hy - 39, hx - 88, hy + 39, hx - 98, hy + 65);
+    g.quadraticCurveTo(hx - 86, hy + 82, hx - 60, hy + 69);
+    g.quadraticCurveTo(hx + 3, hy + 57, hx + 57, hy + 76);
+    g.quadraticCurveTo(hx + 82, hy + 83, hx + 97, hy + 66);
+    g.bezierCurveTo(hx + 83, hy + 44, hx + 102, hy - 34, hx + 53, hy - 51);
+    g.closePath(); g.fill(); g.stroke();
+  }
+
   // head
   if (lk && RING) { // dark separation ring: 1.08 r, warm brown-black, alpha 0.25, blurred ~0.04 r
     g.save(); g.filter = `blur(${0.04 * hr}px)`; g.fillStyle = 'rgba(26,16,16,0.25)';
@@ -1344,7 +1358,22 @@ const shadeHex = (h: string, k: number) => { const n = parseInt(h.slice(1, 7), 1
 // hair painted inside the head shape: Buffett's thin silver hair combed back from a receding line, or the banker's slick black
 function hairLocked(g: CanvasRenderingContext2D, s: CharSpec, hx: number, hy: number, hr: number) {
   g.save(); headPath(g, s, hx, hy, hr - 1); g.clip();
-  if (s.hairStyle === 'swept') {
+  if (s.hairStyle === 'bob') {
+    const color = s.hairCol ?? '#763922';
+    g.fillStyle = color; g.strokeStyle = LINE; g.lineWidth = 3.8;
+    g.beginPath();
+    g.moveTo(hx - 90, hy + 56);
+    g.bezierCurveTo(hx - 64, hy + 41, hx - 66, hy - 3, hx - 56, hy - 29);
+    g.bezierCurveTo(hx - 16, hy - 25, hx + 24, hy - 47, hx + 41, hy - 59);
+    g.bezierCurveTo(hx + 72, hy - 38, hx + 61, hy + 26, hx + 90, hy + 56);
+    g.lineTo(hx + 103, hy - 96); g.lineTo(hx - 103, hy - 96);
+    g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = shadeHex(color, 1.47); g.lineWidth = 3.2; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(hx - 78, hy + 31); g.quadraticCurveTo(hx - 68, hy + 1, hx - 70, hy - 23);
+    g.moveTo(hx + 54, hy - 44); g.quadraticCurveTo(hx + 74, hy - 21, hx + 74, hy + 15);
+    g.stroke();
+  } else if (s.hairStyle === 'swept') {
     const line = () => { g.moveTo(hx - 90, hy + 2); g.lineTo(hx - 76, hy - 10); g.quadraticCurveTo(hx - 70, hy - 48, hx - 46, hy - 57); g.quadraticCurveTo(hx - 24, hy - 68, hx - 2, hy - 64);
       g.quadraticCurveTo(hx + 22, hy - 70, hx + 46, hy - 58); g.quadraticCurveTo(hx + 70, hy - 48, hx + 76, hy - 10); g.lineTo(hx + 90, hy + 2); };
     g.fillStyle = s.hairCol ?? '#D8DAE0'; g.beginPath(); line(); g.lineTo(hx + 90, hy - 120); g.lineTo(hx - 90, hy - 120); g.closePath(); g.fill();
@@ -1463,7 +1492,7 @@ function drawFace(g: CanvasRenderingContext2D, s: CharSpec, hx: number, hy: numb
     for (let i = 0; i < 2; i++) {
       const cx = ex[i] + (i === 0 ? -3 : 3), side = i === 0 ? -1 : 1, half = 21;
       const lift = (u: number) => -3.2 * Math.sin(Math.PI * u) - side * (u - 0.5) * s.brow * 30;
-      const thick = (u: number) => (2.2 + 9.4 * Math.pow(Math.sin(Math.PI * u), 0.7)) * (s.glasses ? 1.2 : 1);
+      const thick = (u: number) => (2.2 + 9.4 * Math.pow(Math.sin(Math.PI * u), 0.7)) * (s.glasses ? 1.2 : 1) * (s.browWeight ?? 1);
       g.fillStyle = LINE; g.beginPath();
       for (let k = 0; k <= 20; k++) { const u = k / 20; g.lineTo(cx - half + 2 * half * u, by + lift(u) - thick(u) / 2); }
       for (let k = 20; k >= 0; k--) { const u = k / 20; g.lineTo(cx - half + 2 * half * u, by + lift(u) + thick(u) / 2); }
@@ -1476,7 +1505,12 @@ function drawFace(g: CanvasRenderingContext2D, s: CharSpec, hx: number, hy: numb
   }
   if (s.nose) {
     const nx = fx + tn * 14;
-    g.strokeStyle = LINE; g.lineWidth = 5; g.beginPath(); g.moveTo(nx - 3, hy + 6); g.quadraticCurveTo(nx - 14, hy + 26, nx - 2, hy + 27); g.quadraticCurveTo(nx + 10, hy + 28, nx + 9, hy + 19); g.stroke();
+    const size = s.noseSize ?? 1;
+    g.save(); g.translate(nx, hy + 6); g.scale(size, size);
+    g.strokeStyle = LINE; g.lineWidth = 5;
+    if (s.noseSize !== undefined) g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-3, 0); g.quadraticCurveTo(-14, 20, -2, 21); g.quadraticCurveTo(10, 22, 9, 13);
+    g.stroke(); g.restore();
   }
   if (s.mustache && !s.walrus) {
     g.fillStyle = s.beard ?? LINE; g.strokeStyle = LINE; g.lineWidth = 3;
@@ -1486,7 +1520,7 @@ function drawFace(g: CanvasRenderingContext2D, s: CharSpec, hx: number, hy: numb
     g.fillStyle = s.beard ?? '#1E1A1C'; g.strokeStyle = LINE; g.lineWidth = 3;
     g.beginPath(); g.roundRect(fx - 12, hy + 6, 24, 12, 2.5); g.fill(); g.stroke();
   }
-  const my = hy + (s.walrus ? 60 : s.brush ? 30 : LOOK === 'locked' ? 24 : 50); g.lineWidth = 6; g.strokeStyle = LINE;
+  const my = hy + (s.walrus ? 60 : s.brush ? 30 : LOOK === 'locked' ? 24 : 50) + (s.mouthDY ?? 0); g.lineWidth = 6; g.strokeStyle = LINE;
   const MS = LOOK === 'locked' ? 1.32 : 1;
   g.save(); g.translate(fx, my); g.scale(MS, MS); g.translate(-fx, -my); g.lineCap = 'round';
   drawMouth(g, s, fx, my);

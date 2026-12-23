@@ -7,13 +7,13 @@ import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 buildSync({ entryPoints: ['src/cues.ts'], bundle: true, format: 'esm', platform: 'node', outfile: path.join(mk(workDir), '_cues.mjs'), loader: { '.json': 'json' }, logLevel: 'error' });
 const C = await import(pathToFileURL(path.join(workDir, '_cues.mjs')).href + '?' + Date.now());
-const { camAt, FPS, DURATION, shotStart } = C;
+const { camAt, FPS, DURATION, shotStart, shotNo, setOf } = C;
 const n = (x) => Math.hypot(x[0], x[1], x[2]);
 const sp = [];
 for (let f = 0; f < Math.round(DURATION * FPS); f++) {
   const t = f / FPS, a = camAt(t), b = camAt(t + 1 / FPS);
   if (shotStart(t) !== shotStart(t + 1 / FPS)) { sp.push({ t, v: 0, ang: 0, s: 0 }); continue; }
-  const v = n([b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]]) * FPS;
+  const v = n([b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]]) * FPS * (setOf(shotNo(t)) === 'city' ? 0.1 : 1);   // the city set is ten times the size of the rooms
   const da = [a.l[0] - a.p[0], a.l[1] - a.p[1], a.l[2] - a.p[2]], db = [b.l[0] - b.p[0], b.l[1] - b.p[1], b.l[2] - b.p[2]];
   const ang = Math.acos(Math.min(1, Math.max(-1, (da[0] * db[0] + da[1] * db[1] + da[2] * db[2]) / (n(da) * n(db))))) * FPS;
   // the same score the speed lines use (0 = still, 1 = full speed lines)

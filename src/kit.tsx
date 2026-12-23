@@ -67,3 +67,9 @@ export const Phone: React.FC<{ p: V3; r?: V3; s?: number; tex: THREE.Texture; k:
 export const Mug: React.FC<{ p: V3; col?: string; r?: number }> = ({ p, col = '#E85C3A', r = 0 }) => <group position={p} rotation={[0, r, 0]}><Cy p={[0, 0.05, 0]} a={0.042} h={0.1} m={flat(col, 0.35)} /><Cy p={[0, 0.099, 0]} a={0.036} h={0.004} m={flat('#3A2014', 0.2)} ns /><mesh material={flat(col, 0.35)} position={[0.048, 0.05, 0]} castShadow><torusGeometry args={[0.025, 0.008, 8, 16]} /></mesh></group>;
 export const PlantPot: React.FC<{ p: V3; s?: number; seed?: number }> = ({ p, s = 1, seed = 1 }) => <group position={p} scale={s}><Cy p={[0, 0.08, 0]} a={0.07} b={0.095} h={0.16} m={paint('concrete', '#D87A4E', [1, 1])} />{Array.from({ length: 16 }, (_, i) => { const a = i * 2.4 + seed, l = 0.16 + ((i * 37) % 10) * 0.014; return <mesh key={i} position={[Math.cos(a) * 0.05, 0.16 + l * 0.45, Math.sin(a) * 0.05]} rotation={[Math.sin(a) * 0.6, -a, -Math.cos(a) * 0.15 - 0.4]} material={flat(i % 2 ? '#3E8A4A' : '#5AA84E', 0.6)} castShadow scale={[0.22, 1, 0.05]}><sphereGeometry args={[l * 0.62, 8, 8]} /></mesh>; })}</group>;
 export { tm, ct };
+// many small lit boxes (or any geometry) in one draw call
+export type Inst = { p: V3; s: V3; c: string; r?: number };
+export const Boxes: React.FC<{ list: Inst[]; m: THREE.Material; ns?: boolean; geo?: THREE.BufferGeometry }> = ({ list, m, ns, geo }) => {
+  const im = useMemo(() => { const q = new THREE.InstancedMesh(geo ?? new THREE.BoxGeometry(1, 1, 1), m, list.length), o = new THREE.Object3D(), c = new THREE.Color(); list.forEach((b, i) => { o.position.set(...b.p); o.scale.set(...b.s); o.rotation.set(0, b.r ?? 0, 0); o.updateMatrix(); q.setMatrixAt(i, o.matrix); q.setColorAt(i, c.set(b.c)); }); q.castShadow = !ns; q.receiveShadow = true; q.frustumCulled = false; return q; }, [list, m]);
+  return <primitive object={im} />;
+};

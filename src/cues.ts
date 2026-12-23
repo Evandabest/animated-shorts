@@ -1,5 +1,5 @@
 // THE CONTRACT: timing, layout, palettes and the camera. Every other file reads its numbers from here.
-// "How Billions of Transistors Fit Inside Your Phone": 29 shots, 54 s, Type B. Cuts, faces and camera are tied to words (src/words.json).
+// "Why GPUs Are So Good at AI": 22 shots, 39 s, Type B (you run a hall that must multiply two giant grids). Cuts, faces and camera follow words (src/words.json).
 import words from './words.json';
 export const FPS = 30;
 const WD = words as { w: string; s: number; e: number }[];
@@ -15,19 +15,18 @@ export type V3 = [number, number, number];
 export const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 export const cutAt = (t: number) => (Math.floor(t * FPS) + 0.5) / FPS;   // cuts land between frames
 
-
-
 // ---------- shots: [first word, set, light set-up] ----------
-export type SetId = 'home' | 'phone' | 'die' | 'metal' | 'fins' | 'bench' | 'euv' | 'city' | 'edge';
-export type Tod = 'lamp' | 'lampEve' | 'inside' | 'die' | 'metal' | 'fins' | 'euv' | 'city' | 'edge';
+export type SetId = 'hall' | 'layers' | 'fork';
+export type Tod = 'hall' | 'morning' | 'void' | 'fork';
 const SH: [number, SetId, Tod][] = [
-  [0, 'home', 'lamp'], [8, 'home', 'lamp'], [13, 'home', 'lamp'], [24, 'home', 'lamp'],            // 1-4 phone, face, 600 years, shrinking
-  [27, 'phone', 'inside'], [33, 'phone', 'inside'], [42, 'die', 'die'], [54, 'die', 'die'],        // 5-8 through the glass, black square, hair, under the hair
-  [67, 'metal', 'metal'], [74, 'metal', 'metal'], [78, 'metal', 'metal'], [83, 'metal', 'metal'],  // 9-12 down through the wires
-  [86, 'home', 'lampEve'], [92, 'fins', 'fins'], [100, 'fins', 'fins'],                            // 13-15 picked up, lights, atoms
-  [108, 'fins', 'fins'], [112, 'fins', 'fins'], [125, 'fins', 'fins'],                             // 16-18 current, gate, transistor
-  [133, 'bench', 'die'], [143, 'euv', 'euv'], [148, 'euv', 'euv'], [160, 'euv', 'euv'], [165, 'city', 'city'], // 19-23 by hand, printed, tin, flash, cities
-  [171, 'edge', 'edge'], [176, 'edge', 'edge'], [183, 'city', 'city'], [186, 'home', 'lamp'], [192, 'home', 'lamp'], // 24-28 on edge, pull out, cat
+  [0, 'hall', 'hall'], [4, 'hall', 'hall'], [7, 'hall', 'hall'],                                          // 1-3 the hook: the swarm, the geniuses, the job
+  [13, 'hall', 'hall'], [19, 'hall', 'hall'], [25, 'hall', 'hall'],                                       // 4-6 you, two grids of numbers, the chatbot
+  [35, 'hall', 'hall'], [41, 'hall', 'hall'], [52, 'hall', 'hall'], [60, 'hall', 'hall'], [65, 'hall', 'hall'],   // 7-11 hire the geniuses, one cell at a time, row after row, the grid waits
+  [70, 'hall', 'morning'], [76, 'hall', 'morning'],                                                       // 12-13 one morning, no cell needs another
+  [82, 'hall', 'hall'], [88, 'hall', 'hall'], [92, 'hall', 'hall'], [96, 'hall', 'hall'],                 // 14-17 sixteen thousand workers, only multiply, one worker one cell, one beat
+  [105, 'layers', 'void'], [109, 'layers', 'void'], [112, 'layers', 'void'],                             // 18-20 all AI is: layers of grids, multiply add repeat, billions of times
+  [115, 'fork', 'fork'],                                                                                  // 21 anything tricky
+  [122, 'hall', 'hall'], [127, 'hall', 'hall'],                                                           // 22-23 not one hard problem, a billion easy ones
 ];
 let CUTS_: number[] | null = null;
 export const CUTS = () => (CUTS_ ??= SH.map(([i]) => (i === 0 ? 0 : cutAt(ws(i) - 0.07))));
@@ -36,40 +35,59 @@ export const cutOf = (n: number) => (n > CUTS().length ? DURATION : CUTS()[n - 1
 export const setOf = (n: number) => SH[n - 1][1];
 export const todOf = (n: number) => SH[n - 1][2];
 // anchors for the picture and the sound mix
-export const T = { switches: ws(4), seen: ws(11), count: ws(13), six: ws(21), shrink: ws(26), glass: ws(29), battery: ws(32), square: ws(36), nail: ws(41), again: ws(42), wider: ws(49), under: ws(55), million: ws(65), goin: ws(69), wires1: ws(75), wires2: ws(77), dozen: ws(79), wires3: ws(82), not: ws(83), picks: ws(88), phone: ws(91), lights: ws(98), atoms: ws(106), cross: ws(111), wraps: ws(114), no: ws(120), yes: ws(122), no2: ws(123), yes2: ws(124), trick: ws(128), one: ws(129), transistor: ws(132), hand: ws(142), printed: ws(145), light: ws(147), tin: ws(154), flash: ws(161), pattern: ws(164), cities: ws(167), appear: ws(168), more: ws(175), stood: ws(177), edge: ws(182), perfectly: ws(187), cat: ws(193), fall: ws(194), couch: ws(197), end: ws(197) };
+export const T = {
+  hook: ws(0), geniuses: ws(5), job: ws(9), you: ws(13), multiply: ws(19), grids: ws(22), chatbot: ws(26), word: ws(32),
+  hire: ws(38), eight: ws(41), work: ws(41), slow: ws(52), cell: ws(56), rows: ws(60), waits: ws(65),
+  turn: ws(70), notice: ws(73), nocell: ws(76), cellA: ws(77), any: ws(79), cellB: ws(81),
+  sixteen: ws(85), only: ws(90), one: ws(92), onecell: ws(94), flash: ws(103) - 0.05, beat: ws(104),
+  allai: ws(105), mult: ws(109), add: ws(110), repeat: ws(111), billions: ws(112),
+  tricky: ws(118), useless: ws(121), end: ws(122), easy: ws(130),
+};
 
-// ---------- layout ----------
-export const TOP = 0.925;                                   // the kitchen worktop
-export const CHIP: V3 = [1.9, 0.1, -3.4];                   // the processor on the phone's board (1 unit = 1 cm)
-export const HAIR: V3 = [1.75, 0, -1.9], HAIR_R = 1.35;     // 1 unit = about 28 micrometres: a 76 um hair beside a 50 um person
-export const hairLift = (t: number) => 2.15 * sprog(t, T.under - 0.1, T.under + 0.55);
-export const FLOOR_H = 3.2;                                 // one wiring floor
-export const platY = (t: number) => shotNo(t) === 9 ? 12 * FLOOR_H - 2.2 * sprog(t, cutOf(9) + 0.25, cutOf(10)) : shotNo(t) === 12 ? 0.22 : lerp(11 * FLOOR_H, 1.4, clamp((t - cutOf(10)) / (cutOf(12) - cutOf(10))));
-export const gateOpen = (t: number) => (t >= T.yes && t < T.no2) || t >= T.yes2;
-export const gateDrop = (t: number) => 5.5 * (1 - Math.pow(prog(t, T.wraps - 0.05, T.wraps + 0.32), 2));   // how far the gate still hangs above the fin
-export const groundAt = (n: number, _x: number, _z: number, t: number) => n === 4 ? TOP : setOf(n) === 'phone' ? CHIP[1] : setOf(n) === 'metal' ? platY(t) + 0.06 : 0;
+// ---------- the grid: 128 x 128 cells. The geniuses (CPU cores) own 16 rows each; the workers (GPU cores) own one cell each ----------
+export const NG = 128, PITCH = 0.22, LANES = 8, LANE_ROWS = 16, GW = NG * PITCH;
+export const cellX = (c: number) => (c - (NG - 1) / 2) * PITCH, cellZ = (r: number) => (r - (NG - 1) / 2) * PITCH;
+export const laneZ = (k: number) => cellZ(k * LANE_ROWS + (LANE_ROWS - 1) / 2);
+export const GEN_X = -15.6;                                                                    // where the geniuses stand
+// how many cells each genius has finished: slow and readable while we watch one, then a time-lapse for "row after row"
+const R0 = 10, R1 = 100;
+export const cpuCount = (t: number) => {
+  const t0 = T.work + 0.2, t1 = T.rows, t3 = T.turn;
+  const x = Math.min(t, t3);
+  if (x <= t0) return 0;
+  if (x <= t1) return R0 * (x - t0);
+  const base = R0 * (t1 - t0), y = x - t1, u = y / 0.4;
+  const S = y <= 0.4 ? 0.4 * (u * u * u - (u * u * u * u) / 2) : 0.2 + y - 0.4;
+  return base + R0 * y + (R1 - R0) * S;
+};
+export const STEPS = NG * LANE_ROWS;                                                            // 2048 steps for eight cores
+export const stepsLeft = (t: number) => (t < T.sixteen ? Math.max(0, STEPS - Math.floor(cpuCount(t))) : t < T.beat ? 1 : 0);
+export const workersUp = (t: number) => t < CUTS()[3] || t >= T.sixteen - 0.1;               // the swarm is in the hook (the end shown first) and after the hire
+// when each cell's worker stands up (a wave from the near edge), and when its cell finishes
+export const riseAt = (c: number, r: number) => T.sixteen - 0.1 + 0.9 * ((NG - 1 - r) / (NG - 1)) + 0.15 * rnd(c * 131 + r);
+export const flashAt = (c: number, r: number) => T.flash + 0.36 * (Math.hypot(cellX(c), cellZ(r)) / (GW * 0.72)) + 0.02 * rnd(c * 17 + r * 5);
+// the genius's cursor: cell (column, row) for lane k
+export const cursor = (t: number) => { const n = Math.floor(cpuCount(t)); return { c: n % NG, rr: Math.floor(n / NG), n }; };
+
+// ---------- the sets ----------
+export const LAY: V3 = [200, 0, 0], FORK: V3 = [250, 0, 0];
+export const YOU_AT: V3 = [3.3, 0, 15.2];
 type Box = [string, number, number, number, number, number, number];
-const FINS: Box[] = [-2, -1, 0, 1, 2].map((i) => ['fin ' + i, i * 2.4 - 0.17, i * 2.4 + 0.17, 0, 2.6, -40, 0]);
+export const groundAt = (_n: number, _x: number, _z: number, _t: number) => 0;
 export const SOLIDS: Record<SetId, Box[]> = {
-  home: [['island', -1.1, 1.1, 0, 0.92, -0.55, 0.15], ['back counter', -3, 1.7, 0, 0.93, -3.1, -2.4], ['fridge', 1.75, 2.65, 0, 1.95, -3.1, -2.25], ['left wall', -3.4, -3, 0, 3, -4, 4], ['right wall', 3, 3.4, 0, 3, -4, 4], ['back wall', -3.4, 3.4, 0, 3, -3.5, -3.1]],
-  phone: [['chip', CHIP[0] - 0.55, CHIP[0] + 0.55, 0.1, 0.22, CHIP[2] - 0.55, CHIP[2] + 0.55], ['battery', -3.6, 0.2, -0.3, 0.35, -5.4, 4.6]],
-  die: [], metal: [['wires left', -9, -1.9, 0, 40, -9, 6], ['wires right', 1.9, 9, 0, 40, -9, 6], ['wires back', -9, 9, 0, 40, -9, -1.9]],
-  fins: [...FINS], bench: [], euv: [['wafer stage', -1.9, 1.9, 0, 0.75, 0.9, 4.7], ['back wall', -9, 9, 0, 9, -5, -3.6]], city: [], edge: [],
+  hall: [...Array.from({ length: LANES }, (_, k): Box => ['desk' + k, GEN_X - 1.15 - 0.475, GEN_X - 1.15 + 0.475, 0, 1.0, laneZ(k) - 0.85, laneZ(k) + 0.85]), ['back wall', -26, 26, 0, 14, -27, -25.9]],
+  layers: [],
+  fork: [['signpost', FORK[0] - 0.12, FORK[0] + 0.12, 0, 2.6, FORK[2] - 0.12, FORK[2] + 0.12]],
 };
 
 // ---------- light set-ups ----------
-export type Pal = { sun: string; sunI: number; hemiTop: string; hemiBot: string; hemi: number; zen: string; hor: string; fog: string; elev: number; az: number; exp: number; fogNear: number; fogFar: number; cover: number; belly: string; amb: string; ambI: number; level: number; bloom: number; rim: number };
-const IN = { sun: '#FFF0D8', sunI: 0, zen: '#4A7AC8', hor: '#E8E0D0', fog: '#8A94B0', elev: 0.6, az: 0.6, fogNear: 30, fogFar: 200, cover: 0.3, belly: '#C8CCDC', rim: 0 };
+export type Pal = { sun: string; sunI: number; hemiTop: string; hemiBot: string; hemi: number; fog: string; fogNear: number; fogFar: number; elev: number; az: number; exp: number; amb: string; ambI: number; level: number; bloom: number; rim: number };
+const IN = { sun: '#FFF0D8', sunI: 0, elev: 0.6, az: 0.6, rim: 0 };
 export const PALS: Record<Tod, Pal> = {
-  lamp: { ...IN, hemiTop: '#7C86F0', hemiBot: '#5A3E80', hemi: 0.8, exp: 1.15, amb: '#8E8CFF', ambI: 0.08, level: 1.45, bloom: 0.3 },
-  lampEve: { ...IN, hemiTop: '#5258E8', hemiBot: '#3A2470', hemi: 0.5, exp: 1.1, amb: '#6E6CFF', ambI: 0.055, level: 1.4, bloom: 0.42 },
-  inside: { ...IN, fog: '#2A2450', fogNear: 14, fogFar: 40, hemiTop: '#7C86F0', hemiBot: '#4A3478', hemi: 0.9, exp: 1.25, amb: '#8E8CFF', ambI: 0.08, level: 1.4, bloom: 0.26 },
-  die: { ...IN, fog: '#5A4A9C', fogNear: 10, fogFar: 62, hemiTop: '#8A90FF', hemiBot: '#6A3E90', hemi: 1.1, exp: 1.25, amb: '#A89CFF', ambI: 0.1, level: 1.4, bloom: 0.24 },
-  metal: { ...IN, fog: '#3A1E4A', fogNear: 7, fogFar: 34, hemiTop: '#7A6CF0', hemiBot: '#5A2450', hemi: 0.9, exp: 1.3, amb: '#9A8CFF', ambI: 0.1, level: 1.4, bloom: 0.26 },
-  fins: { ...IN, fog: '#0C1A4A', fogNear: 8, fogFar: 46, hemiTop: '#3A58E8', hemiBot: '#2A1460', hemi: 0.75, exp: 1.3, amb: '#8C9CFF', ambI: 0.09, level: 1.3, bloom: 0.34 },
-  euv: { ...IN, fog: '#1E1650', fogNear: 12, fogFar: 50, hemiTop: '#5A58E8', hemiBot: '#3A1E70', hemi: 0.9, exp: 1.25, amb: '#9A8CFF', ambI: 0.09, level: 1.3, bloom: 0.34 },
-  city: { ...IN, fog: '#2A2070', fogNear: 22, fogFar: 120, hemiTop: '#5A60F0', hemiBot: '#4A2080', hemi: 0.9, exp: 1.3, amb: '#A89CFF', ambI: 0.1, level: 1.3, bloom: 0.34 },
-  edge: { ...IN, fog: '#3A2A80', fogNear: 10, fogFar: 46, hemiTop: '#7C86F0', hemiBot: '#5A2E88', hemi: 1.0, exp: 1.25, amb: '#A89CFF', ambI: 0.1, level: 1.4, bloom: 0.24 },
+  hall: { ...IN, fog: '#221C4A', fogNear: 30, fogFar: 120, hemiTop: '#8E94F4', hemiBot: '#6A4A82', hemi: 0.8, exp: 1.0, amb: '#8E8CFF', ambI: 0.09, level: 1.5, bloom: 0.38 },
+  morning: { ...IN, fog: '#3A2A58', fogNear: 30, fogFar: 120, hemiTop: '#B8A0E8', hemiBot: '#8A5A7A', hemi: 0.95, exp: 1.05, amb: '#B8A0FF', ambI: 0.1, level: 1.5, bloom: 0.36 },
+  void: { ...IN, fog: '#161238', fogNear: 30, fogFar: 140, hemiTop: '#7C86F0', hemiBot: '#6A4A88', hemi: 0.75, exp: 0.9, amb: '#8E8CFF', ambI: 0.08, level: 1.5, bloom: 0.24 },
+  fork: { ...IN, fog: '#1E1846', fogNear: 14, fogFar: 60, hemiTop: '#8088F0', hemiBot: '#6A4A82', hemi: 0.75, exp: 1.0, amb: '#8E8CFF', ambI: 0.09, level: 1.5, bloom: 0.34 },
 };
 export const palette = (t: number): Pal => PALS[todOf(shotNo(t))];
 export const sunDir = (t: number): V3 => { const p = palette(t); return [Math.sin(p.az) * Math.cos(p.elev), Math.sin(p.elev), Math.cos(p.az) * Math.cos(p.elev)]; };
@@ -83,41 +101,47 @@ const K = (): Key[] => {
     const a = cutOf(n), b = cutOf(n + 1);
     ks.forEach(([u, p, l, f, x], i) => out.push({ t: i === 0 ? a : u <= 1 ? a + u * (b - a) : u, p, l, f, cut: i === 0, ap: 10, ...x }));
   };
-  shot(1, [0, [0.5, 1.22, 0.56], [0.04, 1.1, -0.24], 46, { ap: 12, fd: 0.8 }], [1, [-0.3, 1.5, 1.75], [0.24, 1.24, -0.6], 49, { ap: 10, fd: 2.4 }]);
-  shot(2, [0, [0.1, 1.5, 0.95], [0.42, 1.4, -1.05], 48, { ap: 12 }], [1, [0.28, 1.48, 0.62], [0.42, 1.44, -1.05], 46, { ap: 12 }]);
-  shot(3, [0, [-0.7, 1.6, 2.2], [0.06, 1.25, -0.6], 51], [1, [-0.2, 1.52, 1.95], [0.06, 1.28, -0.6], 51]);
-  shot(4, [0, [0.1, 1.5, 1.55], [-0.12, 1.3, -0.1], 50], [T.shrink, [0, 1.42, 1.2], [-0.12, 1.2, -0.08], 48], [1, [-0.02, 1.06, 0.42], [-0.08, 0.99, -0.08], 46, { ap: 12 }]);
-  shot(5, [0, [-0.6, 9.5, 5.5], [-0.6, 0, 0.2], 54, { ap: 7 }], [T.glass + 0.1, [-1.3, 4.3, 4.2], [-1.5, 0, 0.0], 56, { ap: 7 }], [T.battery, [-1.6, 2.9, 4.0], [-1.7, 0.2, -0.9], 56, { ap: 9 }], [1, [0.6, 1.7, 0.4], [1.2, 0.1, -3.0], 54, { ap: 10 }]);
-  shot(6, [0, [1.6, 2.9, 1.5], [1.9, 0.3, -3.4], 50, { ap: 10 }], [1, [1.85, 2.4, 1.0], [1.93, 0.3, -3.4], 50, { ap: 10 }]);
-  shot(7, [0, [-1.6, 1.0, 7.6], [0.25, 2.4, -1.4], 59, { ap: 8 }], [1, [-0.9, 1.5, 6.6], [0.3, 1.7, -1.4], 59, { ap: 9 }]);
-  shot(8, [0, [-0.5, 1.9, 5.8], [0.5, 1.6, -1.9], 59, { ap: 9 }], [1, [0.1, 1.5, 4.9], [0.5, 1.45, -1.9], 59, { ap: 10 }]);
-  shot(9, [0, [1.0, 43.2, 6.2], [0, 38.2, -0.2], 56, { ap: 8 }], [1, [0.3, 42.4, 4.2], [0, 37.2, -0.2], 58, { ap: 9 }]);
-  const py = (n: number) => platY(cutOf(n) + 0.001);
-  shot(10, [0, [-0.5, py(10) + 1.9, 4.7], [0, py(10) + 0.9, -0.2], 56, { ap: 10 }], [1, [0.5, py(11) + 1.5, 4.3], [0, py(11) + 1.0, -0.2], 56, { ap: 10 }]);
-  shot(11, [0, [0.9, 0.5, 5.4], [0, 19, -0.8], 72, { ap: 7, fd: 16 }], [1, [0.4, 0.7, 5.6], [0, 8.0, -0.8], 72, { ap: 8, fd: 8 }]);
-  shot(12, [0, [0.3, 2.1, 4.1], [0, 1.95, 0], 52, { ap: 10 }], [1, [0.1, 2.0, 3.5], [0, 2.0, 0], 52, { ap: 11 }]);
-  shot(13, [0, [-0.3, 1.5, 2.1], [0.32, 1.3, -0.7], 49, { ap: 10 }], [1, [0.1, 1.52, 1.5], [0.4, 1.38, -0.9], 50, { ap: 11 }]);
-  shot(14, [0, [1.7, 1.3, 4.8], [0.9, 1.5, -3.0], 60, { ap: 8, fd: 5 }], [T.lights, [1.6, 1.8, 5.2], [0.9, 1.5, -3.0], 60, { ap: 8, fd: 5 }], [1, [1.4, 4.2, 7.4], [0.7, 1.2, -4.0], 60, { ap: 7, fd: 8 }]);
-  shot(15, [0, [0.9, 2.5, 2.6], [0.0, 2.15, 0], 42, { ap: 10 }], [T.atoms - 0.1, [0.2, 2.5, 0.85], [0, 2.4, 0], 40, { ap: 8 }], [1, [0.12, 2.48, 0.7], [0, 2.4, 0], 40, { ap: 8 }]);
-  shot(16, [0, [2.2, 3.4, 3.4], [0.2, 1.4, -2.0], 56, { ap: 9 }], [1, [1.9, 3.0, 2.8], [0.3, 1.4, -2.4], 56, { ap: 9 }]);
-  shot(17, [0, [2.1, 3.5, 3.0], [0.5, 2.1, -3.0], 58, { ap: 9 }], [T.no, [1.7, 2.9, 2.5], [0.55, 2.25, -3.0], 58, { ap: 10 }], [1, [1.4, 2.6, 2.1], [0.6, 2.25, -3.0], 58, { ap: 10 }]);
-  shot(18, [0, [1.0, 1.9, 3.6], [0.7, 2.2, -2.2], 56, { ap: 10, fd: 5.2 }], [1, [0.5, 2.2, 5.4], [0.45, 2.4, -2.2], 56, { ap: 9, fd: 7.0 }]);
-  shot(19, [0, [-0.7, 1.8, 5.0], [0.0, 1.3, -0.4], 54, { ap: 9 }], [1, [0.2, 1.55, 4.2], [-0.02, 1.25, -0.4], 54, { ap: 10 }]);
-  shot(20, [0, [1.8, 3.2, 9.6], [-0.1, 2.4, 0], 58, { ap: 7 }], [1, [1.2, 2.9, 8.6], [-0.1, 2.5, 0], 58, { ap: 7 }]);
-  shot(21, [0, [0.9, 4.3, 3.0], [-0.1, 4.1, -1.6], 48, { ap: 10 }], [1, [0.3, 4.2, 1.9], [-0.05, 4.1, -1.6], 48, { ap: 10 }]);
-  shot(22, [0, [1.9, 4.6, 8.4], [0, 3.0, 0.8], 54, { ap: 8 }], [1, [0.7, 3.3, 7.0], [0, 1.0, 2.6], 52, { ap: 9 }]);
-  shot(23, [0, [-0.8, 1.8, 6.2], [0.1, 1.6, -3], 60, { ap: 8, fd: 6.4 }], [1, [0.6, 4.6, 9.6], [0, 1.4, -5], 60, { ap: 7, fd: 10 }]);
-  shot(24, [0, [-0.9, 2.4, 6.6], [0.0, 0.8, -0.8], 56, { ap: 9 }], [1, [-0.4, 2.6, 6.3], [0, 0.9, -0.8], 56, { ap: 9 }]);
-  shot(25, [0, [0.6, 2.9, 6.6], [0, 1.0, -0.8], 56, { ap: 9 }], [1, [0.1, 3.6, 7.4], [0, 1.0, -1.2], 56, { ap: 8 }]);
-  shot(26, [0, [0.4, 2.6, 7.5], [0, 1.2, -6], 60, { ap: 8, fd: 10 }], [1, [0.8, 25, 27], [0, 0, -9], 58, { ap: 4, fd: 40 }]);
-  shot(27, [0, [0.75, 1.62, 2.0], [0.34, 1.28, -0.5], 50, { ap: 10 }], [1, [0.6, 1.55, 1.65], [0.36, 1.27, -0.5], 50, { ap: 10 }]);
-  shot(28, [0, [0.28, 1.22, 0.6], [0.1, 1.1, -0.1], 44, { ap: 10 }], [1, [0.12, 1.13, 0.4], [0.1, 1.1, -0.1], 44, { ap: 9 }]);
-  return out;
+  const lz = (k: number) => laneZ(k), gx = GEN_X;
+  const [lx, , lzz] = LAY, [fx, , fz] = FORK;
+  // 1-3 the hook: the swarm, the eight geniuses, the grid
+  shot(1, [0, [-3.2, 1.3, 16.8], [1.2, 0.1, 8.5], 60, { ap: 6 }], [1, [-1.0, 1.6, 14.8], [4, 0.1, 5], 60, { ap: 6 }]);
+  shot(2, [0, [-12.2, 1.45, 17.5], [gx, 1.4, 0], 56, { ap: 9 }], [1, [-13.6, 1.5, 12.0], [gx, 1.4, -3], 56, { ap: 9 }]);
+  shot(3, [0, [14, 2, 20], [0, 0, 2], 58, { ap: 6 }], [1, [9, 11.5, 17], [0, 0, -2], 58, { ap: 6 }]);
+  // 4-6 you; two grids of numbers; the chatbot's screen
+  shot(4, [0, [-1.2, 1.3, 19.6], [YOU_AT[0], 1.1, YOU_AT[2]], 54, { ap: 11 }], [1, [-0.4, 1.35, 18.6], [YOU_AT[0], 1.15, YOU_AT[2]], 54, { ap: 11 }]);
+  shot(5, [0, [3, 0.6, 6], [2, 0.07, 3], 60, { ap: 7 }], [1, [1.5, 5.5, 9], [0, 4.4, -15], 62, { ap: 8 }]);
+  shot(6, [0, [0, 2.2, 10], [0, 6.5, -26], 56, { ap: 7 }], [1, [0, 3.2, 6], [0, 6.8, -26], 56, { ap: 7 }]);
+  // 7-11 hire the geniuses; one cell at a time; row after row; the grid waits
+  shot(7, [0, [-10.2, 1.45, 21.8], [-15.0, 1.25, 9], 56, { ap: 9 }], [1, [-11.4, 1.5, 20.6], [-15.2, 1.25, 7], 56, { ap: 9 }]);
+  shot(8, [0, [-12.4, 1.4, lz(3) + 3.0], [gx + 1.2, 1.0, lz(3)], 54, { ap: 10 }], [1, [-12.2, 1.35, lz(3) + 2.4], [gx + 2.4, 0.5, lz(3)], 54, { ap: 10 }]);
+  shot(9, [0, [-20.5, 3.6, 17], [-9, 0, -6], 62, { ap: 7 }], [1, [-19.5, 5.0, 15], [-8, 0, -6], 62, { ap: 7 }]);
+  shot(10, [0, [-12.9, 0.5, lz(3) + 0.9], [-4.0, 0.06, lz(3) - 0.2], 56, { ap: 6 }], [1, [-12.4, 0.8, lz(3) + 1.6], [-3, 0.06, lz(3) - 0.9], 56, { ap: 6 }]);
+  shot(11, [0, [-6, 9, 19], [0, 0.5, -8], 58, { ap: 7 }], [1, [-2, 10, 17], [0, 1.0, -9], 58, { ap: 7 }]);
+  // 12-13 one morning: you notice; no cell needs any other
+  shot(12, [0, [1.0, 1.2, 18.8], [YOU_AT[0], 1.15, YOU_AT[2]], 54, { ap: 11 }], [1, [1.9, 1.25, 17.9], [YOU_AT[0], 1.2, YOU_AT[2]], 52, { ap: 11 }]);
+  shot(13, [0, [-1.2, 0.9, 6.4], [-0.5, 0.2, 1.8], 56, { ap: 8 }], [1, [0.6, 1.0, 5.8], [0.6, 0.25, 1.8], 56, { ap: 8 }]);
+  // 14-17 sixteen thousand workers; they only multiply; one worker one cell; the single beat
+  shot(14, [0, [-12, 1.2, 14], [0, 0.3, 0], 60, { ap: 5 }], [1, [-8, 5, 13], [0, 0.2, -4], 60, { ap: 6 }]);
+  shot(15, [0, [HERO[0] + 0.1, 0.3, HERO[1] + 0.52], [HERO[0], 0.17, HERO[1]], 44, { ap: 14, near: 0.02 }], [1, [HERO[0] + 0.06, 0.27, HERO[1] + 0.46], [HERO[0], 0.17, HERO[1]], 44, { ap: 14, near: 0.02 }]);
+  shot(16, [0, [HERO[0] - 0.1, 0.3, HERO[1] + 0.45], [HERO[0], 0.15, HERO[1]], 50, { ap: 14, near: 0.02 }], [1, [HERO[0] - 0.7, 0.75, HERO[1] + 1.9], [HERO[0] + 0.4, 0.1, HERO[1] - 0.8], 56, { ap: 8, near: 0.02 }]);
+  shot(17, [0, [-14, 1.0, 20], [0, 0.3, 0], 62, { ap: 5 }], [1, [-9, 3.2, 17], [0, 0.3, -2], 62, { ap: 5 }]);
+  // 18-20 all AI is: layers of grids
+  shot(18, [0, [lx + 9, 11, 27], [lx, 7, 0], 58, { ap: 7 }], [1, [lx + 7, 10, 24], [lx, 7, 0], 58, { ap: 7 }]);
+  shot(19, [0, [lx + 10, 6.6, 13], [lx, 6, 0], 60, { ap: 7 }], [1, [lx + 5, 3.5, 7.5], [lx, 3.5, 0], 60, { ap: 7 }]);
+  shot(20, [0, [lx + 6, 3.5, 8], [lx, 6, 0], 62, { ap: 7 }], [1, [lx + 24, 16, 34], [lx, 6, 0], 62, { ap: 7 }]);
+  // 21 the fork
+  shot(21, [0, [fx + 2.6, 1.3, fz + 5.8], [fx + 0.3, 0.9, fz - 0.3], 58, { ap: 10 }], [1, [fx + 1.8, 1.5, fz + 4.6], [fx + 0.3, 1.0, fz - 0.3], 58, { ap: 10 }]);
+  // 22-23 the end: not one hard problem; a billion easy ones
+  shot(22, [0, [-12, 1.0, 17], [-2, 0.5, 2], 60, { ap: 6 }], [1, [-8, 1.8, 14], [-2, 0.5, 2], 60, { ap: 6 }]);
+  shot(23, [0, [YOU_AT[0] - 2.2, 1.3, YOU_AT[2] + 3.6], [YOU_AT[0], 1.1, YOU_AT[2]], 56, { ap: 9 }], [0.45, [YOU_AT[0] - 2.2, 1.9, YOU_AT[2] + 4.4], [YOU_AT[0], 1.3, YOU_AT[2] - 2], 58, { ap: 8 }], [1, [0, 11.8, 23.4], [0, 0, -4], 60, { ap: 8 }]);
+  void lzz; return out;
 };
+export const HERO: [number, number] = [cellX(72), cellZ(88)];                                     // the cell the close-up worker stands on
 let KEYS: Key[] | null = null;
 const keys = () => (KEYS ??= K());
 // monotone cubic Hermite through the keys of one shot (eases in and out at the shot ends)
 const herm = (ks: Key[], t: number, get: (k: Key) => number) => {
+  if (ks.length === 1) return get(ks[0]);
   if (t <= ks[0].t) return get(ks[0]);
   if (t >= ks[ks.length - 1].t) return get(ks[ks.length - 1]);
   let i = 0; while (i < ks.length - 2 && t > ks[i + 1].t) i++;
@@ -136,7 +160,7 @@ export const camAt = (t: number) => {
   const ks = shotOf(t), gg = (f: (k: Key) => number) => herm(ks, t, f);
   const p: V3 = [gg((k) => k.p[0]), gg((k) => k.p[1]), gg((k) => k.p[2])], l: V3 = [gg((k) => k.l[0]), gg((k) => k.l[1]), gg((k) => k.l[2])];
   // a constant slow hand-held drift, so no shot is ever parked
-  p[0] += 0.012 * Math.sin(t * 1.3); p[1] += 0.008 * Math.sin(t * 1.7 + 1);
+  p[0] += 0.006 * Math.sin(t * 1.3); p[1] += 0.004 * Math.sin(t * 1.7 + 1);
   const dist = Math.hypot(l[0] - p[0], l[1] - p[1], l[2] - p[2]);
-  return { p, l, f: gg((k) => k.f), r: gg((k) => k.r ?? 0), ap: gg((k) => k.ap ?? 10), fd: gg((k) => k.fd ?? dist), near: 0.05 };
+  return { p, l, f: gg((k) => k.f), r: gg((k) => k.r ?? 0), ap: gg((k) => k.ap ?? 10), fd: gg((k) => k.fd ?? dist), near: Math.min(0.05, ks[0].near ?? 0.05) };
 };
