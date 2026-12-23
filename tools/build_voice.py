@@ -1,24 +1,16 @@
-"""Time every word of the stitched take: voice/build/<project>/<run>/voice_tight.wav -> src/words.json. Run by tools/audio.sh time.
-The take is stitched by Vocalize (/tts/batch). This uses the same code, engines/vocalize/vocalize/stitch.py, to find where each line
-landed, and re-stitches the take from zh/<id>.wav first if it is missing or no longer matches its lines (after redoing single lines)."""
-import json, os, subprocess, sys, soundfile as sf
+"""Time every word of the joined take: voice/build/<project>/<run>/voice_tight.wav -> src/words.json. Run by tools/audio.sh time.
+Where each line sits in the take comes from manifest.json, which Vocalize returned with it (tools/audio.sh voice)."""
+import json, os, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from paths import ROOT as root, VOICE_DIR, BUILD_DIR
-sys.path.insert(0, f"{root}/engines/vocalize"); from vocalize import stitch as S
-timing = json.load(open(f"{VOICE_DIR}/timing.json")); GAP, INNER = timing["gap"], timing.get("inner", {})
 take = f"{BUILD_DIR}/voice_tight.wav"
-segs, takes, t, sr = [], [], S._LEAD_SECONDS, None
-for id, text, _ in json.load(open(f"{VOICE_DIR}/script.json")):
-    path, mx = f"{BUILD_DIR}/zh/{id}.wav", INNER.get(id, 0.12)
-    y, rate = sf.read(path, dtype="float32"); y = y if y.ndim == 1 else y.mean(axis=1); sr = sr or rate
-    n = len(S._tighten(y, rate, mx)) / rate
-    segs.append(dict(id=id, start=t, end=t + n, toks=text.split())); takes.append((path, GAP[id], mx)); t += n + GAP[id]
-want = t + S._TAIL_SECONDS
-if not os.path.exists(take) or abs(sf.info(take).duration - want) > 1.5 / sr:
-    S.stitch(takes, take); print("re-stitched", take, "from its lines")
+if not os.path.exists(f"{BUILD_DIR}/manifest.json"): sys.exit("No manifest.json: run tools/audio.sh voice first.")
+at = {l["id"]: l for l in json.load(open(f"{BUILD_DIR}/manifest.json"))["lines"]}
+script = json.load(open(f"{VOICE_DIR}/script.json"))
+if [id for id, _, _ in script] != list(at): sys.exit("script.json changed since the voice was made: run tools/audio.sh voice again.")
+segs = [dict(id=id, start=at[id]["start"], end=at[id]["end"], toks=text.split()) for id, text, _ in script]
 sp = lambda w: "".join(c for c in w.upper() if "A" <= c <= "Z" or c == "'")
 toks = [w for s in segs for w in s["toks"]]
-for s in segs: s["words"] = [sp(w) for w in s["toks"]]
-json.dump(dict(audio=take, aligner_dir=f"{root}/engines/aligner", output_dir=BUILD_DIR, segments=[{k: s[k] for k in ("start", "end", "words")} for s in segs]), open(f"{BUILD_DIR}/align_req.json", "w"))
+json.dump(dict(audio=take, aligner_dir=f"{root}/engines/aligner", output_dir=BUILD_DIR, segments=[dict(start=s["start"], end=s["end"], words=[sp(w) for w in s["toks"]]) for s in segs]), open(f"{BUILD_DIR}/align_req.json", "w"))
 subprocess.run([sys.executable, "-I", f"{root}/engines/align_worker.py"], stdin=open(f"{BUILD_DIR}/align_req.json"), check=True)
 r = json.load(open(f"{BUILD_DIR}/result.json")); assert "error" not in r, r
 W = [x for s in r["segments"] for x in s]; assert len(W) == len(toks)
