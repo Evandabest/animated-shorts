@@ -16,8 +16,7 @@ script.json -> Vocalize (speech, then Zhongli) -> trim and join -> word timings 
 Run these from this folder:
 
 ```bash
-tools/audio.sh voice              # speak every line in one request
-tools/audio.sh voice --lines      # or one request per line
+tools/audio.sh voice              # speak every line
 tools/audio.sh voice cash greg    # or redo only these lines
 tools/audio.sh time               # trim, join, time every word
 tools/audio.sh mix                # music, effects and voice together
@@ -37,13 +36,11 @@ The rest of this page explains what each step does.
 
 ## 2. Generate the lines
 
-`tools/audio.sh voice` starts Vocalize on port 8011, sends it the script, and stops it at the end. If it fails, look in `server.log` in the run's build folder.
+`tools/audio.sh voice` starts Vocalize on port 8011, sends it each line, and stops it at the end. If it fails, look in `server.log` in the run's build folder.
 
 Vocalize does two things per line: Microsoft's Edge-TTS speaks the text, then the Zhongli model (`voice/models/zhongli.pth`) converts that speech on this Mac. The first part needs the internet and sends the script text to Microsoft.
 
-The whole script is one `POST /tts/batch`: Vocalize speaks each line, then trims, levels and joins them (step 3) and returns the joined take plus each line. They are saved as `voice/build/<project>/<run>/voice_tight.wav` and `zh/<id>.wav`. It also returns `manifest.json`, where each line landed in the take.
-
-The alternative is one `POST /tts` per line: `--lines` for the whole script, or line ids to redo only those. Either way the script is then joined again with the same stitching, so `voice_tight.wav` and `manifest.json` come out as they would from a batch. Per line, Edge-TTS is retried up to 5 times and there is no Kokoro fallback, so one film never mixes two speakers. If the earlier take was Kokoro, redo the whole script.
+Each line is one `POST /tts` and is saved as `voice/build/<project>/<run>/zh/<id>.wav`.
 
 | Setting | Value | What it does |
 |---|---|---|
@@ -57,7 +54,7 @@ Everything else is left at Vocalize's defaults.
 
 ## 3. Trim, join and time every word
 
-Steps 1-4 run inside Vocalize (`engines/vocalize/vocalize/stitch.py`). `tools/audio.sh time` reads where each line landed from `manifest.json` and runs step 5:
+`tools/audio.sh time` does this:
 
 1. Trims silence from both ends of each line.
 2. Shortens long pauses inside a line to 0.12 s (0.16-0.22 s for a few lines that need room).
