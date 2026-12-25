@@ -6,5 +6,5 @@ os.makedirs(f"{BUILD_DIR}/zh", exist_ok=True)
 for id, text, rate in json.load(open(f"{VOICE_DIR}/script.json")):
     if only and id not in only: continue
     body = dict(text=text, voice=voice, model=model, tts_rate=rate, pitch=int(pitch), protect=0.33, export_format="wav", fallback=False)
-    r = urllib.request.Request("http://127.0.0.1:8011/tts", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    r = urllib.request.Request(f"http://127.0.0.1:{os.environ.get('PORT', '8647')}/tts", json.dumps(body).encode(), {"Content-Type": "application/json"})
     open(f"{BUILD_DIR}/zh/{id}.wav", "wb").write(urllib.request.urlopen(r, timeout=300).read()); print(id, flush=True)

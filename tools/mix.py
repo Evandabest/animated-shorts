@@ -1,4 +1,4 @@
-# Soundtrack for the GPU film: a sparse music-box score + effects from the earshot bank + synthesized beds, all timed from cues.json.
+# Soundtrack for the quartz watch film: a sparse music-box score + effects from the earshot bank + synthesized beds, all timed from cues.json.
 # Every time comes from voice/build/<project>/<run>/cues.json (node tools/dump_cues.mjs) and cam_moves.json (node tools/camspeed.mjs), so sound
 # follows the picture. With no voice take yet (voice_tight.wav missing in the run's build folder) it builds music, effects and beds only.
 # Run with earshot's venv python:  <venv>/python -P tools/mix.py   (project and run: project.json)
@@ -75,75 +75,68 @@ def arp(t0, t1, prog, step, inst, g, skip=(), bass_g=-10):
 
 
 
-# ---------- score: a sparse music box. Curious under the hook, low and stately for the geniuses, uneven as the grid waits, silent at the turn, then a cascade for the workers.
-for k, p in enumerate(["G5", "D6", "B5"]): note(0.15 + k * 0.1, p, "mallet/glock", -11)
-arp(0.3, C[3] - 0.05, ["G", "C"], 0.22, "mallet/celesta", -13, skip=(1, 5))                                        # the hook
-arp(C[3], C[6] - 0.05, ["Em", "C"], 0.26, "mallet/celesta", -14, skip=(1, 3, 5))                                  # you, two grids, the chatbot
-for k, p in enumerate(["B5", "A5", "G5", "E5"]): note(T["chatbot"] + 0.2 + k * 0.45, p, "mallet/glock", -12)       # each word it types
-arp(C[6], C[8] - 0.05, ["Am", "Em"], 0.3, "mallet/pluck", -13, skip=(1, 3, 5))                                     # the geniuses: slow, stately
-arp(C[8], C[11] - 0.05, ["Am", "D"], 0.24, "mallet/pluck", -12, skip=(3, 7))                                      # one cell at a time: a little tense
-for k in range(5): note(T["rows"] - 0.05 + k * 0.11, ["A4", "C5", "E5", "A5", "C6"][k], "mallet/celesta", -11)     # row after row after row
-note(T["waits"], "E3", "pluck/kalimba_soft", -8); note(T["turn"], "B3", "pluck/kalimba_soft", -9)                  # the music thins out at the turn
-note(T["nocell"], "G4", "mallet/glock", -10); note(T["cellA"], "B4", "mallet/glock", -11); note(T["any"], "D5", "mallet/glock", -11); note(T["cellB"], "G5", "mallet/glock", -10)
-SIX = ["G4", "A4", "B4", "D5", "E5", "G5", "A5", "B5", "D6", "E6"]
-for k in range(16): note(T["sixteen"] - 0.1 + k * 0.058, SIX[min(9, k * 10 // 16)], "mallet/celesta", -11 + 0.15 * k)  # the workers stand up, a rising run
-arp(C[15], T["flash"] - 0.05, ["G", "D"], 0.17, "mallet/pluck", -12, skip=(3,))                                    # only multiply, one cell
-for k, p in enumerate(["G4", "B4", "D5", "G5", "B5", "D6"]): note(T["beat"] + 0.02, p, "mallet/glock", -9 - 0.4 * k)  # the single beat: a chord
-note(T["beat"], "G3", "pluck/kalimba_soft", -5)
-arp(T["allai"] + 0.1, T["tricky"] - 0.05, ["G", "C", "D", "G"], 0.17, "mallet/celesta", -12, skip=(1, 5))          # all AI is: steady and bright
-note(T["tricky"], "F#4", "mallet/pluck", -9); note(T["tricky"] + 0.35, "C4", "mallet/pluck", -9); note(T["useless"], "E3", "pluck/kalimba_soft", -8)   # the fork: a clumsy two notes
-arp(T["end"], T["easy"] - 0.05, ["G", "C"], 0.21, "mallet/celesta", -13, skip=(1, 5))
-for k, p in enumerate(["G4", "B4", "D5", "G5"]): note(T["easy"] + k * 0.0, p, "mallet/celesta", -9)
-note(T["easy"] + 0.1, "G3", "pluck/kalimba_soft", -8)
+# ---------- score: a music box round the fork, plucks in the factory, a climbing-down run on the stairs, hushed at the dial, warm for the close.
+for k, p in enumerate(["G5", "D6", "B5"]): note(0.1 + k * 0.1, p, "mallet/glock", -11)
+arp(0.3, T["imagine"] - 0.05, ["G", "Em"], 0.22, "mallet/celesta", -13, skip=(1, 5))
+arp(T["imagine"], T["open"] - 0.2, ["Em", "C"], 0.3, "mallet/pluck", -13, skip=(1, 3, 5))
+for k, p in enumerate(["G4", "B4", "D5", "G5"]): note(T["tuning"] + k * 0.09, p, "mallet/glock", -10)
+arp(T["quartz"], T["so"] - 0.2, ["C", "D", "Em", "D"], 0.3, "mallet/celesta", -13, skip=(1, 3, 5))
+arp(T["so"], T["shape"] - 0.3, ["G", "C", "D", "G"], 0.24, "mallet/celesta", -13, skip=(1, 5))
+arp(T["shape"], T["problem"] - 0.2, ["C", "G", "Am", "D"], 0.24, "mallet/pluck", -13, skip=(3, 7))
+arp(T["counts"], T["sixteen"] - 0.1, ["Em", "Am"], 0.34, "mallet/celesta", -13, skip=(1, 3, 5))
+for k in range(16):   # one falling note per step
+    at = [T["sixteen"] - 0.6, T["sixteen"], T["eightk"], T["four"]][k] if k < 4 else T["doit"] + (T["one"] - 0.1 - T["doit"]) * (k - 4) / 11
+    note(at, ["B5", "A5", "G5", "F#5", "E5", "D5", "C5", "B4", "A4", "G4", "F#4", "E4", "D4", "C4", "B3", "G3"][k], "mallet/glock", -10)
+arp(T["coil"] - 0.6, T["air"] - 0.1, ["C", "D", "G", "Em"], 0.25, "mallet/pluck", -13, skip=(1, 5))
+arp(T["air"], T["drifts"] - 0.15, ["Am", "Em"], 0.36, "mallet/celesta", -14, skip=(1, 3, 5))
+arp(T["drifts"], T["your"] - 0.2, ["G", "D", "Em", "C"], 0.22, "mallet/celesta", -12, skip=(1,))
+for k, p in enumerate(["G4", "B4", "D5", "G5", "B5"]): note(T["counts2"] + k * 0.11, p, "mallet/celesta", -9)
+note(T["well"], "G3", "pluck/kalimba_soft", -7)
 # ---------- effects
 def hit(id, t, g, al="peak", pan=0.0, **k): place(fx, snd(id, **k), t, g, al, pan)
-for q in MOVES: hit("whoosh_fast/tight" if q["s"] < 0.6 else "whoosh_big/deep", q["t"], -17 + 5 * q["s"])
-for a in C[1:-1]: hit("swish/soft", a, -20)
-hit("pro_zip/up", T["hook"] + 0.02, -15, "onset")
-hit("pop/1", T["geniuses"], -13); hit("knock/desk", T["job"] + 0.05, -13)
-for k in range(5): hit("ui_pop/blip", T["chatbot"] + 0.2 + k * 0.45, -14, "onset", pan=-0.3 + 0.15 * k)           # the chatbot types
-hit("pop/1", T["hire"], -11)
-for k in range(8): hit("tap/table", T["eight"] + 0.2 + k * 0.1, -18 - (k % 2) * 3, pan=-0.6 + 0.17 * k)             # eight sets of keys
-n = 0; t0 = T["work"] + 0.2
-while t0 + n * 0.1 < T["rows"]: hit("hover_tick/ping", t0 + n * 0.1, -26, pan=0.4 * (-1) ** n); n += 1               # one cell at a time: tick, tick, tick
-hit("whoosh_fast/tight", T["rows"], -12); hit("pro_zip/up", T["rows"] - 0.05, -17, "onset")                           # the time-lapse
-for k in range(4): hit("swipe/flick", T["rows"] + 0.35 + k * 0.33, -18, pan=0.5 * (-1) ** k)
-hit("toggle/off", T["waits"] + 0.5, -14); hit("whoosh_big/deep", T["turn"] - 0.15, -13)
-hit("hover_tick/ping", T["notice"], -12); hit("ui_pop/soft", T["notice"] + 0.1, -12, "onset")
-for k, w in enumerate(["cellA", "any", "cellB"]): hit("ui_pop/blip", T[w], -11, "onset", pan=-0.5 + 0.5 * k)         # three cells, each alone
-hit("pro_zip/up", T["sixteen"] - 0.12, -10, "onset")
-for k in range(24): hit("ui_pop/blip", T["sixteen"] - 0.08 + k * 0.04, -24 + 0.12 * k, "onset", pan=0.8 * np.sin(k * 1.1))   # a wave of workers standing up
-hit("pop/1", T["only"], -12); hit("ui_pop/soft", T["one"] + 0.02, -12, "onset"); hit("tap/table", T["onecell"], -12)
-hit("pro_zip/up", T["flash"] - 0.45, -9, "onset"); hit("whoosh_big/deep", T["flash"] - 0.2, -8)
-hit("impact/metal", T["beat"], -6); hit("pop/1", T["beat"] + 0.02, -8); hit("ui_pop/soft", T["beat"] + 0.05, -10, "onset")
-W_ = [T["allai"] + 0.15, T["allai"] + 0.75, T["mult"], T["add"], T["repeat"]]
-tt_ = T["billions"]
-while tt_ < DUR - 0.2: W_.append(tt_); tt_ += 0.3
-for k, w in enumerate(W_): hit("hover_tick/ping", w, -17 - (0 if k < 5 else 4), pan=0.6 * np.sin(k)); hit("whoosh_fast/tight", w + 0.05, -26, pan=0.3 * np.sin(k + 2))
-hit("ui_pop/blip", T["mult"], -10, "onset"); hit("ui_pop/blip", T["add"], -10, "onset"); hit("ui_pop/soft", T["repeat"], -10, "onset")
-hit("knock/desk", T["tricky"] + 0.1, -13)
-for k in range(5): hit("toggle/off", T["tricky"] + 0.5 + k * 0.28, -22 - k, pan=0.5 * (-1) ** k)                      # the workers, stuck
-hit("pop/1", T["useless"], -11); hit("pop/1", T["end"], -12); hit("ui_pop/blip", T["easy"], -10, "onset")
-# ---------- beds: one per place
+for q in MOVES: hit("whoosh_fast/tight" if q["s"] < 0.6 else "whoosh_big/deep", q["t"], -19 + 5 * q["s"])
+for a in C[1:-1]: hit("swish/soft", a, -22)
+def thump(strength):   # a low thump with a burst of noise, made here so it lands with the picture
+    n = int(0.5 * SR); u = np.arange(n) / SR
+    f = 42 + 90 * np.exp(-u * 18)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-u * 9)
+    crack = np.convolve(rng.standard_normal(n), np.ones(24) / 24, "same") * np.exp(-u * 30) * 1.6
+    y = body + crack; return y / np.abs(y).max() * min(1.0, 0.45 + 0.4 * strength)
+for bt, k in CUE["bangs"]: place(fx, thump(k), bt, -9 + 6 * (min(k, 1.6) - 1), "onset")
+hit("pro_zip/up", T["shrink"], -15, "onset"); hit("pop/1", T["battery"], -13, pan=-0.3); hit("pop/1", T["chip"], -13); hit("pop/1", T["can"], -12, pan=0.3)
+hit("toggle/off", T["open"] + 0.2, -9); hit("ui_pop/soft", T["tuning"], -13, "onset")
+hit("impact/metal", T["zap"] + 0.1, -14); hit("pro_zip/up", T["makes"], -15, "onset", pan=-0.3)
+for w, d in [("pushes", 0), ("swings", -0.2), ("answers", 0), ("again", 0)]: hit("ui_pop/soft", T[w] + d, -12, "onset", pan=-0.2)
+hit("knock/desk", T["hates"] + 0.25, -13); hit("toggle/off", T["shape"], -12); hit("pro_zip/up", T["laser"], -13, "onset"); hit("pop/1", T["eight"] + 0.05, -10)
+for i in range(8): hit("hover_tick/ping", T["no"] + 0.12 * i * (1 - 0.05 * i), -14)
+hit("swish/soft", T["half"], -11); hit("swish/soft", T["halfagain"], -11)
+for w in ["sixteen", "eightk", "four"]: hit("tap/table", T[w] + 0.2, -11)
+for i in range(11): hit("tap/table", T["doit"] + (T["one"] - 0.1 - T["doit"]) * (i + 1) / 11, -15)
+hit("ui_pop/blip", T["pulse"], -10, "onset"); hit("ui_pop/blip", T["everysec"] + 0.15, -12, "onset")
+hit("toggle/off", T["flips"], -9); hit("toggle/off", T["magnet"] + 0.6, -12)
+for d in [T["gears"], T["gears"] + 0.45, T["on"], T["on"] + 0.45]: hit("tap/table", d + 0.08, -12)
+for w in ["jumps", "tick"]: hit("toggle/off", T[w] + 0.03, -8)
+for d in [T["tick"] + 0.65, T["your"] + 0.13, T["feel"] + 0.03, T["just"] + 0.13, T["counts2"] + 0.53, T["well"] + 0.18]: hit("toggle/off", d, -11)
+hit("pro_zip/up", T["pumped"], -13, "onset", pan=0.3)
+hit("pop/1", T["month"], -13, pan=-0.3); hit("pop/1", T["days"], -13, pan=0.3)
+# ---------- beds: the hum inside the watch, a brighter bench in the factory, a quiet room for the comparison
 def win(a, b, ramp=0.06): return np.clip((tt - a) / ramp, 0, 1) * np.clip((b - tt) / ramp, 0, 1)
 def colored(n, center, width):
     b = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / SR)
     b *= 1 / np.sqrt(np.maximum(f, 20)) * np.exp(-((np.log(np.maximum(f, 1) / center)) ** 2) / width)
     y = np.fft.irfft(b, n); return y / np.abs(y).max()
 def colored2(c, w): return np.stack([colored(N, c, w), colored(N, c, w)], axis=1)
-P = lambda *sh: sum(win(C[n - 1], C[n]) for n in sh)
-hall, lay, fork = P(*[n for n in range(1, 18)], 22, 23), P(18, 19, 20), P(21)
-hum = np.sin(2 * np.pi * 60 * tt) * 0.5 + np.sin(2 * np.pi * 120 * tt) * 0.25 + np.sin(2 * np.pi * 180 * tt) * 0.1
-amb = (hum[:, None] * 0.25 + colored2(300, 0.6) * 0.5 + colored2(1800, 1.0) * 0.12) * hall[:, None] + (colored2(180, 0.8) * 0.5 + hum[:, None] * 0.12) * lay[:, None] + colored2(240, 0.7) * 0.35 * fork[:, None]
-amb *= (1.0 + 0.6 * win(T["sixteen"] - 0.1, T["flash"] + 2.5, 0.6))[:, None]                                         # a fan hum swells once the workers are up
+lab = win(C[11], C[14]); room = np.clip(win(C[24], C[26]), 0, 1); quiet = np.clip(win(C[23], C[24]) + win(C[26], DUR), 0, 1); inside = np.clip(1 - lab - room - quiet, 0, 1)
+hum = (np.sin(2 * np.pi * 128 * tt) * 0.12 + np.sin(2 * np.pi * 256 * tt) * 0.05)[:, None]
+amb = colored2(420, 0.9) * 0.4 * inside[:, None] + hum * inside[:, None] + colored2(900, 1.2) * 0.3 * lab[:, None] + colored2(350, 0.8) * 0.25 * room[:, None] + colored2(180, 0.5) * 0.12 * quiet[:, None]
 
 vpath = BUILD_DIR + "/voice_tight.wav"
 voice = np.zeros((N, 2))
 if os.path.exists(vpath):
     v = read_wav(vpath, "highpass=f=70,acompressor=threshold=-24dB:ratio=1.5:attack=5:release=80:makeup=1")
     # the level is ridden by section: hushed for the turn and the sea floor, full for the jokes
-    ride = np.interp(tt, *zip(*[(0, 0.5), (T["job"], 0.8), (C[3], 0), (C[6], 0.3), (C[8], 0), (T["waits"], -0.4), (T["turn"] + 0.5, -1.0), (T["nocell"], -0.3), (T["sixteen"], 0.5), (T["beat"], 0.8), (T["allai"] + 0.5, 0), (T["tricky"], -0.3), (T["end"], 0.2), (T["easy"], 0.8), (DUR, -1.0)]))
-    v = np.pad(v, (0, max(0, N - len(v))))[:N] * 10 ** (0.55 * ride / 20)
+    ride = np.interp(tt, *zip(*[(0, 0.5), (T["imagine"], 0), (T["quartz"], -0.2), (T["zap"], 0.6), (T["so"], 0), (T["problem"], -0.6), (T["counts"], 0), (T["doit"], 0.7), (T["coil"], 0), (T["air"], -0.4), (T["drifts"], 0.5), (T["your"], -0.6), (DUR, -0.4)]))
+    v = np.pad(v, (0, max(0, N - len(v))))[:N] * 10 ** (1.25 * ride / 20)
     voice[: min(N, len(v))] = v[:N, None]; voice *= 10 ** ((-14.0 - lufs(voice)[0]) / 20)
 music *= 10 ** ((-32.0 - lufs(music)[0]) / 20)
 fx *= 10 ** ((-32.0 - lufs(fx)[0]) / 20)

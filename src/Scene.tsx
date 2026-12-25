@@ -15,7 +15,7 @@ import { LitCard, LightPost, setCardLights, CardLight } from './lightkit';
 import { AuditPass, AUDIT } from './audit';
 
 const sunTarget = new THREE.Object3D();
-const PROBE: Record<string, V3> = { hall: [0, 3, 0], layers: [200, 5, 0], fork: [250, 1.2, 0] };
+const PROBE: Record<string, V3> = { move: [0, 3, 3], fork: [100, 4, 4], count: [208, 6, 4], dial: [300, 4, 3], room: [400, 3, 4] };
 const Setup: React.FC<{ t: number }> = ({ t }) => {
   const { gl, scene, camera } = useThree();
   const pal = palette(t);
@@ -69,7 +69,7 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   const look = lookV.clone().sub(camV).normalize().multiplyScalar(Math.min(dist, 40)).add(camV);
   const sd = sunDir(t), sDist = 600;
   const halfView = Math.tan(((c.f * Math.PI) / 180) / 2) * Math.min(dist, 120);
-  const sc = clamp(halfView * 1.7 + 4, 6, 160);   // the sun's shadow box, sized to what the shot sees
+  const sc = clamp(halfView * 1.7 + 4, 6, 60);   // the sun's shadow box, sized to what the shot sees
   const actors = castLook(t, c.p);
   const pts = fxLights(t).slice(0, 3);
   const sunL: CardLight = { dir: sd, col: pal.sun, i: pal.sunI * 1.12, rim: pal.rim };
