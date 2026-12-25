@@ -27,3 +27,13 @@ only writes the request for it, with `tools/videploy.mjs`. Nothing is sent or up
    It writes `out/<project>/<run>/videploy.json`: all three platforms, public, not made for kids, with
    the newest render of that run.
 3. Deliver its path with the video. Run it again after a new render or cover.
+
+## Every new video goes on the upload checklist
+
+The upload checklist is `UPLOAD_CHECKLIST.md` in the root of the main checkout. It is gitignored:
+never commit it.
+
+1. After writing the videploy request for a new video, add `- [ ] <title>` (the `title` in
+   `publish.json`) as the last line of the file.
+2. A new run or render of a video already on the list is not a new video: do not add it again.
+3. Leave the existing order and ticks as they are.

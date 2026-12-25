@@ -46,3 +46,6 @@ public/mix_words.json
 
 # Local skills
 skills/
+
+# Upload record: kept on this machine only
+/UPLOAD_CHECKLIST.md
