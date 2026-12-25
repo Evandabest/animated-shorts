@@ -1,12 +1,15 @@
 #!/bin/bash
 # tools/render_thumb.sh <project> <out.jpg> [name]  -> renders a posed thumbnail shot without captions, from
 # films/<project>/thumb.ts, or thumb_<name>.ts when a name is given.
-# Works in a temporary copy of films/<project>/src in which the camera and cast are replaced by the shot's own.
+# The source is src/ for the film named in project.json, and films/<project>/src for any other.
+# Works in a temporary copy of it in which the camera and cast are replaced by the shot's own.
 set -euo pipefail
 P=$(cd "$(dirname "$0")/.." && pwd); N=$1; case $2 in /*) O=$2 ;; *) O=$PWD/$2 ;; esac
 F=$P/films/$N; S=$F/thumb${3:+_$3}.ts; [ -f "$S" ] || { echo "No $S" >&2; exit 1; }
+SRC=$F/src; if grep -qE "\"project\": *\"$N\"" "$P/project.json"; then SRC=$P/src; fi
+[ -d "$SRC" ] || { echo "No source for $N: $SRC" >&2; exit 1; }
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-cp -R "$F/src" "$W/src"; cp "$S" "$W/src/thumb.ts"; mkdir "$W/public"; cp -R "$P/public/plates" "$W/public/"
+cp -R "$SRC" "$W/src"; cp "$S" "$W/src/thumb.ts"; mkdir "$W/public"; cp -R "$P/public/plates" "$W/public/"
 cp "$P/package.json" "$P/tsconfig.json" "$P/remotion.config.ts" "$W/"; ln -s "$P/node_modules" "$W/node_modules"
 # The film's camAt and castAt become filmCamAt and filmCastAt, and the thumbnail's take their names.
 grep -q '^export const camAt = ' "$W/src/cues.ts" && grep -q '^export function castAt(' "$W/src/cast.ts" || { echo "This film has no camAt or castAt to replace." >&2; exit 1; }
