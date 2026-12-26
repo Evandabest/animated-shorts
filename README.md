@@ -7,7 +7,7 @@ Vertical animated shorts made in code: flat cartoon characters in lit 3D sets, c
 Two other projects of mine work with this one:
 
 - [Vocalize](https://github.com/Evandabest/Vocalize) turns text and a voice model into speech. It speaks every line of the films here; a copy runs from `engines/vocalize/` (see [AUDIO.md](AUDIO.md)).
-- [Videploy](https://github.com/Evandabest/Videploy) is a microservice for publishing one video to YouTube, Instagram and TikTok. `tools/videploy.mjs` writes its request for each finished video. There is no connector yet, so nothing is sent from here.
+- [Videploy](https://github.com/Evandabest/Videploy) is a microservice for publishing one video to several platforms. Requests from here name YouTube and Instagram. `tools/videploy.mjs` writes its request for each finished video. There is no connector yet, so nothing is sent from here.
 
 ## Projects and runs
 

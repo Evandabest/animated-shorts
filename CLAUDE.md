@@ -16,16 +16,17 @@ A new render version does not need new covers unless what they show or claim has
 
 ## Every finished video gets a videploy request
 
-Videploy is a separate service that posts videos to YouTube, Instagram and TikTok. This repository
+Videploy is a separate service that posts videos to YouTube and Instagram. This repository
 only writes the request for it, with `tools/videploy.mjs`. Nothing is sent or uploaded.
 
 1. After the covers, write `films/<project>/publish.json`: `title` (100 characters at most),
-   `description` (it is the whole caption on Instagram and TikTok, so it must stand on its own, and
+   `description` (it is the whole caption on Instagram, so it must stand on its own, and
    claim only what the video shows) and `tags` (up to five words, no `#`). Add `thumbnail` with the
    recommended cover's file name if it is not `cover_vertical.png`.
 2. Run `node tools/videploy.mjs <project> <run>` in the main checkout (the paths in it are absolute).
-   It writes `out/<project>/<run>/videploy.json`: all three platforms, public, not made for kids, with
-   the newest render of that run.
+   It writes `out/<project>/<run>/videploy.json`: YouTube and Instagram (not TikTok), public, not made for
+   kids, with the newest render of that run, and `completedDescription`: the description with the
+   hashtags on the line below.
 3. Deliver its path with the video. Run it again after a new render or cover.
 
 ## Every new video goes on the upload checklist

@@ -17,20 +17,24 @@ const renders = (dir) => fs.readdirSync(dir).filter((f) => /_v\d+(\.\d+)?\.mp4$/
 
 function latestRun(project) {
   const dir = path.join(root, 'out', project);
-  const runs = fs.readdirSync(dir).filter((r) => /^v\d+$/.test(r) && renders(path.join(dir, r)).length).sort(byVersion);
+  const runs = fs.readdirSync(dir).filter((r) => /^v\d+(\[.*\])?$/.test(r) && renders(path.join(dir, r)).length)
+    .sort((a, b) => parseInt(a.slice(1), 10) - parseInt(b.slice(1), 10));
   if (!runs.length) throw new Error('no rendered run');
   return runs.at(-1);
 }
+
+// The description with its hashtags on the line below.
+const caption = ({ description, tags }) => [description, (tags || []).map((t) => `#${t}`).join(' ')].filter(Boolean).join('\n');
 
 function check({ title, description, tags }) {
   const bad = [];
   if (!title || [...title].length > 100) bad.push('title must be 1 to 100 characters');
   if (/[<>]/.test(`${title}${description}`)) bad.push('YouTube rejects < and > in titles and descriptions');
-  if (!description) bad.push('description is empty (it is the Instagram and TikTok caption)');
-  // Instagram and TikTok allow five hashtags.
+  if (!description) bad.push('description is empty (it is the Instagram caption)');
+  // Instagram allows five hashtags.
   if (!Array.isArray(tags) || tags.length > 5 || tags.some((t) => !/^[\p{L}\p{N}_]+$/u.test(t)))
     bad.push('tags must be up to 5 words without spaces or #');
-  if ([description, ...(tags || []).map((t) => `#${t}`)].join(' ').length > 2200) bad.push('caption is over 2200 characters');
+  if (caption({ description: description || '', tags: Array.isArray(tags) ? tags : [] }).length > 2200) bad.push('caption is over 2200 characters');
   if (bad.length) throw new Error(bad.join('; '));
 }
 
@@ -56,8 +60,9 @@ function build(project, run, dryRun) {
   if (fs.statSync(thumbnail).size > 2 * 1024 * 1024) throw new Error(`cover over 2 MB: ${path.relative(root, thumbnail)}`);
 
   const request = {
-    video, platforms: ['youtube', 'instagram', 'tiktok'],
-    title: meta.title, description: meta.description, tags: meta.tags, thumbnail,
+    video, platforms: ['youtube', 'instagram'],
+    title: meta.title, description: meta.description, tags: meta.tags,
+    completedDescription: caption(meta), thumbnail,
     visibility: 'public', madeForKids: false, ...(dryRun && { dryRun: true }),
   };
   const out = path.join(runDir, 'videploy.json');
